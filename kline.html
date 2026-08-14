@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>K 線型態戰法</title>
+<style>
+:root{
+  --bg:#0e0e10;--bg2:#18181b;--bg3:#222226;--border:#2e2e33;
+  --text:#f0f0f2;--text2:#a0a0a8;--text3:#66666e;
+  --gold:#d4af37;--red:#f2555a;--green:#3ddc84;--blue:#5aa2f2;--orange:#f2a044;--purple:#a78bfa;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft JhengHei',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+.page{max-width:1120px;margin:0 auto;padding:1.5rem 1rem 4rem;}
+header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:4px;}
+h1{font-size:22px;font-weight:600;letter-spacing:1px;}
+h1 span{color:var(--gold);}
+.nav{font-size:13px;color:var(--blue);text-decoration:none;border:1px solid var(--border);border-radius:99px;padding:3px 12px;white-space:nowrap;}
+.subtitle{font-size:13px;color:var(--text2);margin-bottom:1.25rem;line-height:1.7;}
+.subtitle b{color:var(--gold);}
+code{background:var(--bg3);padding:1px 5px;border-radius:4px;font-size:12px;}
+
+.panel{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:14px;}
+.panel h3{font-size:13px;color:var(--text2);font-weight:500;margin-bottom:10px;}
+.ctrls{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--text2);}
+.ctrls label{display:flex;align-items:center;gap:6px;white-space:nowrap;}
+.ctrls input[type=number]{width:72px;padding:5px 8px;border:1px solid var(--border);border-radius:6px;background:var(--bg3);color:var(--text);font-size:13px;text-align:right;}
+.hint{font-size:12px;color:var(--text3);margin-top:8px;line-height:1.7;}
+
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+.tab{padding:7px 14px;border-radius:99px;border:1px solid var(--border);background:var(--bg2);color:var(--text2);font-size:13px;cursor:pointer;white-space:nowrap;}
+.tab.on{background:var(--blue);border-color:var(--blue);color:#06121f;font-weight:600;}
+.tab .n{opacity:.75;margin-left:4px;font-size:11px;}
+
+.tblwrap{border:1px solid var(--border);border-radius:10px;background:var(--bg2);overflow-x:auto;}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:760px;}
+th,td{padding:9px 10px;border-bottom:1px solid var(--bg3);text-align:left;vertical-align:top;}
+th{color:var(--text2);font-weight:500;font-size:12px;position:sticky;top:0;background:var(--bg2);z-index:1;}
+td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;}
+tbody tr:hover{background:var(--bg3);}
+tbody tr:last-child td{border-bottom:none;}
+.empty{text-align:center;color:var(--text3);padding:28px 10px;}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;white-space:nowrap;}
+.badge.buy{background:rgba(242,85,90,.16);color:var(--red);}
+.badge.sell{background:rgba(61,220,132,.16);color:var(--green);}
+.badge.watch{background:rgba(167,139,250,.16);color:var(--purple);}
+.badge.warn{background:rgba(242,160,68,.16);color:var(--orange);}
+.badge.ok{background:rgba(90,162,242,.16);color:var(--blue);}
+.dirL{color:var(--red);} .dirS{color:var(--green);}
+.muted{color:var(--text3);font-size:11px;}
+.bar{display:inline-block;height:7px;border-radius:99px;background:var(--blue);vertical-align:middle;}
+.warnbox{background:rgba(242,160,68,.08);border:1px solid rgba(242,160,68,.3);border-radius:8px;padding:11px 13px;font-size:12.5px;color:var(--orange);line-height:1.8;margin-bottom:14px;}
+.warnbox b{color:var(--gold);}
+
+details.doc{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-top:16px;}
+details.doc summary{cursor:pointer;font-size:13px;color:var(--text2);}
+details.doc .body{font-size:12.5px;color:var(--text2);line-height:1.95;margin-top:10px;}
+details.doc .body h4{font-size:13px;color:var(--gold);margin:12px 0 4px;}
+details.doc .body ol,details.doc .body ul{margin-left:18px;}
+details.doc .body b{color:var(--text);}
+.footer{font-size:12px;color:var(--text3);margin-top:18px;line-height:1.8;}
+</style>
+</head>
+<body>
+<div class="page">
+<header>
+  <h1><span>◆</span> K 線型態戰法</h1>
+  <a class="nav" href="tools.html">◆ 全部工具</a>
+  <a class="nav" href="gap.html">◆ 缺口戰法</a>
+  <a class="nav" href="./">◆ 處置股監測</a>
+</header>
+<p class="subtitle">
+  康老師 12/12 K 線課。口訣 <b>漲要帶量，跌不帶量</b>。
+  型態偵測沿用本站 <code>db.js</code>（你的 pipeline 已經在算），這頁加上老師的
+  <b>量能二選一</b>、<b>停損位置</b>、<b>持有天數</b>、<b>等 5~9 天過高</b>追蹤，以及用你自己資料算的<b>型態實證</b>。
+</p>
+
+<div class="panel">
+  <h3>參數</h3>
+  <div class="ctrls">
+    <label>均量天數 <input type="number" id="pVolMA" value="20" step="1" min="5"></label>
+    <label>高檔量上限 <input type="number" id="pCap" value="1.5" step="0.1" min="1">倍</label>
+    <label>波段門檻 <input type="number" id="pHigh" value="30" step="5" min="10">%</label>
+    <label>總資金 <input type="number" id="rCap" value="1000000" step="100000" min="10000">元</label>
+    <label>單筆上限 <input type="number" id="rMax" value="10" step="1" min="1" max="100">%</label>
+  </div>
+  <div class="hint" id="hint"></div>
+</div>
+
+<div class="tabs" id="tabs"></div>
+<div id="note"></div>
+<div class="tblwrap">
+  <table>
+    <thead id="thead"></thead>
+    <tbody id="tbody"><tr><td class="empty">計算中…</td></tr></tbody>
+  </table>
+</div>
+
+<details class="doc">
+<summary>老師的 K 線規則（12/12）</summary>
+<div class="body">
+<h4>量能八字口訣：漲要帶量，跌不帶量</h4>
+「帶量」二選一，看股票的位置：<b>低檔</b>量越大越好、不設上限；<b>高檔</b>（已漲超過一個波段 30%）量不能失控，要維持在均量 1.5 倍以內。<br>
+沒有量的 K 棒不能買，尤其做短線 —— 沒量容易套牢兩個禮拜。同樣價位要買有量的那一根，因為有量代表主力有買。<br>
+低檔爆大量＝主力買；<b>高檔爆大量＝主力賣</b>。
+
+<h4>波段的定義</h4>
+漲跌超過 <b>30%</b> 才算一個波段。超過 30%＝變盤（反轉），要做；不到 30%＝中繼，不能做。<br>
+起算點用趨勢線下緣；趨勢線被跌破、跌下去再上來，就改從跌破後的那個低點開始算。
+
+<h4>陽吞噬 — 老師說最簡單好用的賺錢工具</h4>
+<ol><li>先波段下跌（跌超過 30%）</li><li>創新低的當天拉長紅 K</li><li>長紅要把昨天的黑 K <b>吃光光</b>：不只實體，連影線也要全部吃掉，沒有討價還價</li></ol>
+有效期 <b>1 個禮拜（5 個交易日）</b>。<b>貫穿線</b>條件一模一樣，只差「沒吃光光」。<br>
+老師的例子：欣興（3037）從 1000 跌到 400，在 500 元左右買的唯一理由就是陽吞噬，2 週漲一倍。
+
+<h4>陰吞噬</h4>
+長黑 K 把昨天的紅 K 連上下影線一起吃光光。有沒有創新高、有沒有殺長黑都不是重點，<b>重點是有沒有完全吃光</b>。吃光了至少會跌 5 天。
+
+<h4>母子線 — 第一組「不用看量」的</h4>
+第二根 K 棒（小孩）的<b>實體</b>一定要完全在第一根（媽媽）的實體範圍裡面，跑到外面就不算。<b>只看實體不看影線</b>，影線超出去沒關係。<br>
+多頭母子止住下跌、空頭母子止住上漲，<b>有量沒量都要做</b>。母子線一定出現在圖形的最高點或最低點，不會出現在中間。
+
+<h4>內困三日翻紅／翻黑</h4>
+母子線之後多一根 K：翻紅那根要突破媽媽的高點，翻黑那根要跌破媽媽的低點。<br>
+<b>翻紅的第三根一定要帶量才能買，量越大越好，沒量不准買</b>（追高有風險）；<b>翻黑的下殺黑 K 不可以帶量</b>。<br>
+對照：在母子線最低點買可以不用帶量，但追這根長紅要帶量。
+
+<h4>烏鴉（空頭訊號）四項檢查</h4>
+有沒有<b>波段</b>？有沒有<b>新高</b>？有沒有<b>兩隻</b>？有沒有<b>天空（跳空缺口）</b>？<br>
+講義寫「近期新高」是錯的，要改成<b>波段新高</b>。烏鴉在天空盤旋所以必須留下缺口，烏鴉是黑色的所以是黑 K。<br>
+出現 1 隻先不要賣，<b>2 隻才賣、才放空</b>，至少跌 1 個禮拜。一大群就加碼放空。跟 K 棒大小、量能都沒關係。
+
+<h4>紅三兵／黑三兵</h4>
+連續 3 根長紅／3 根黑 K。出量的位置很重要：<b>紅三兵量要出在第 1、2 根</b>；<b>黑三兵 3 根都不能出量</b>，有任何一根出量就不能做。<br>
+紅三兵第 3 根如果是<b>一字漲停</b>（強到沒有顏色）也算。紅三兵買進後<b>至少持有 5 天</b>。
+
+<h4>戰車 — 需要勇氣的那一個</h4>
+<ol><li>漲要帶量</li><li>砲管（今天這根）要比昨天那根黑 K <b>高出 3% 以上</b></li><li>這 2 根 K 線一定要<b>黏在一起</b>，不能有跳空</li></ol>
+檢查順序：有沒有黏在一起？有沒有過 3%？這根有沒有量？<br>
+出現的位置通常讓人不敢買 —— <b>你敢買的都不是戰車</b>，心裡抗拒、不敢買的才是真的戰車。漲 1 倍了你敢買嗎？不敢買，代表還有 1 倍。
+
+<h4>上升三法／下降三法</h4>
+2 根長紅（長黑）中間夾了好幾根，夾幾根都可以。重點在<b>最後 2 根要黏在一起</b>。<br>
+上升三法最後一根要創新高，下降三法最後一根要創新低，不用 3%：<b>創新高 1 毛錢就要進場，跌破新低 1 毛錢就該賣</b>。
+
+<h4>烏雲罩頂之後</h4>
+拉回找買點：拉回第 1 天、第 2 天，<b>第 3 天出現十字線就繼續買</b>。這時看到十字線就進場，<b>不用看量</b>。
+
+<h4>等 5 到 9 天（老師在講 T 字線時教的）</h4>
+出現訊號那根 K 之後，<b>第 1 到 4 天先不要看，第 5 天開始看</b>，每天看有沒有「過」這根 K 的高點。<br>
+<b>過高不是重點，第一重點是有沒有帶量</b> —— 帶量代表有人（主力）買，後面會漲是理所當然。
+
+<h4>講義手寫停損</h4>
+跌破<b>紅棒的低點</b>設停損；有引線的，以<b>引線的上下</b>設停損。
+
+<h4>用什麼方法買，就用什麼方法賣</h4>
+長紅 K 買的 → 賣在長黑 K；形態買的 → 抱到形態滿足區以上；缺口買的 → 賣在竭盡缺口。不要混在一起用。
+</div>
+</details>
+
+<div class="footer" id="footer"></div>
+</div>
+
+<script src="db.js"></script>
+<script>
+(function(){
+'use strict';
+const DB = window.DB_FULL || {};
+const CODES = Object.keys(DB).filter(k=>DB[k]&&DB[k].c&&DB[k].c.length>=30);
+const MAXN = CODES.reduce((m,k)=>Math.max(m,DB[k].c.length),0);
+const px = x => (x/100).toFixed(2);
+const pctf = x => (x*100).toFixed(1)+'%';
+
+const REF = (function(){ let best=null;
+  for(const k in DB){ const s=DB[k];
+    if(s&&s.d&&s.c&&s.d.length===s.c.length&&(!best||s.d.length>best.length)) best=s.d; }
+  return best||null; })();
+const fmtd = t => { t=String(t); return t.length===4 ? t.slice(0,2)+'/'+t.slice(2) : t; };
+function dstr(code,i){
+  const s=DB[code];
+  if(s&&s.d&&s.d[i]!=null) return fmtd(s.d[i]);
+  if(REF&&s&&s.c){ const off=REF.length-s.c.length; if(off>=0&&REF[i+off]!=null) return fmtd(REF[i+off]); }
+  return '第'+(i+1)+'根K';
+}
+
+// 老師講的持有／有效天數與量能要求
+const RULE = {
+  '陽吞噬強':      {hold:5, span:2, vol:'低檔量越大越好', note:'有效期 1 週（5 個交易日）'},
+  '陽吞噬':        {hold:5, span:2, vol:'低檔量越大越好', note:'有效期 1 週（5 個交易日）'},
+  '陽吞噬(無量)':  {hold:5, span:2, vol:'沒量不准買',     note:'老師：沒有量的 K 棒不能買'},
+  '陽吞噬強(無量)':{hold:5, span:2, vol:'沒量不准買',     note:'老師：沒有量的 K 棒不能買'},
+  '陰吞噬':        {hold:5, span:2, vol:'不看量',         note:'吃光了至少跌 5 天'},
+  '貫穿線':        {hold:5, span:2, vol:'低檔量越大越好', note:'咬一口沒吃光 — 老師：看看就好、動了再買'},
+  '貫穿線(過實體未包影線)':{hold:5,span:2,vol:'低檔量越大越好',note:'影線沒包到，比貫穿線更弱'},
+  '貫穿線+爆量(升級)':{hold:5,span:2,vol:'低檔量越大越好',note:'爆量升級版'},
+  '多頭母子':      {hold:5, span:2, vol:'不看量',         note:'低檔變盤，有量沒量都買；一定在最低點'},
+  '空頭母子':      {hold:4, span:2, vol:'不看量',         note:'高檔變盤，有量沒量都賣，做 3~5 天'},
+  '內困三日翻紅':  {hold:5, span:3, vol:'第3根一定要帶量', note:'追這根長紅要帶量，沒量不准買'},
+  '內困三日翻黑':  {hold:5, span:3, vol:'不可以帶量',      note:'下殺黑 K 不可帶量'},
+  '烏鴉(2隻)':     {hold:5, span:3, vol:'跟量能無關',      note:'至少跌 1 週；波段新高＋缺口＋2隻黑K'},
+  '群鴉(連3黑)':   {hold:5, span:4, vol:'跟量能無關',      note:'一大群就加碼放空'},
+  '紅三兵(低檔)':  {hold:5, span:3, vol:'量出在第1、2根',  note:'買進後至少持有 5 天'},
+  '紅三兵(盤整)':  {hold:5, span:3, vol:'量出在第1、2根',  note:'買進後至少持有 5 天'},
+  '黑三兵':        {hold:5, span:3, vol:'3根都不能出量',   note:'有任何一根出量就不能做'},
+  '多頭戰車':      {hold:5, span:2, vol:'漲要帶量',        note:'砲管過昨高 3%＋黏在一起＋帶量'},
+  '空頭戰車':      {hold:5, span:2, vol:'跌不帶量',        note:'砲管破昨低 3%＋黏在一起＋不帶量'},
+  '上升三法':      {hold:5, span:3, vol:'漲要帶量',        note:'創新高 1 毛錢就要進場'},
+  '下降三法':      {hold:5, span:3, vol:'跌不帶量',        note:'跌破新低 1 毛錢就該賣'},
+  '低檔長紅棒(帶量)':{hold:5,span:1, vol:'低檔量越大越好',  note:'有量代表主力有買'},
+  '低檔長紅棒(無量)':{hold:5,span:1, vol:'沒量不准買',      note:'老師：沒量就是套牢'},
+  '高檔長黑棒':    {hold:5, span:1, vol:'跌不帶量',        note:'長紅K買的賣在長黑K'},
+  '烏雲罩頂(帶量)':{hold:5, span:2, vol:'帶量視同陰吞噬',   note:'之後拉回第3天出現十字線就繼續買，不用看量'},
+  '烏雲後止跌(買)':{hold:5, span:3, vol:'不用看量',        note:'烏雲罩頂拉回第3天的十字線'},
+  '長上影線(高檔)':{hold:5, span:1, vol:'高檔爆量＝主力賣', note:'賣在好長好長的上影線'},
+  '長下影線(低檔)':{hold:5, span:1, vol:'要等過高帶量',     note:'老師的 T 字線 — 等 5~9 天看有沒有過高且帶量'},
+  '吊人線出現':    {hold:5, span:1, vol:'先不看量',          note:'強勢股的丁字線 — 第1~4天觀望，第5~9天帶量過高才進場'},
+  '吊人線進場':    {hold:5, span:1, vol:'一定要帶量',        note:'老師最喜歡買的點：吊人線之後過高'},
+};
+// 底部反轉族（老師教「等 5~9 天過高」的那一類）
+const WAITFAM = /長下影線\(低檔\)|長下影十字|十字線\(低檔\)|紡錘線\(低檔\)|吊人線出現/;
+// 這頁只看 K 線。老師：「看缺口就只看缺口，看形態就只看形態，不要混在一起用。」
+// 形態類（箱型、W底、頭肩、三角收斂、圓形、旗形、鐵軌、趨勢線）歸缺口戰法頁。
+const KFAM  = /吞噬|貫穿|母子|內困|烏鴉|群鴉|三兵|戰車|三法|烏雲|十字|紡錘|墓碑|蠟燭|長上影|長下影|吊人|長紅棒|長黑棒/;
+const NOTK  = /箱型|W底|頭肩|三角收斂|圓形|旗形|鐵軌|趨勢線|假突破|假跌破|無量創新高/;
+const isK = lab => !NOTK.test(lab) && (!!RULE[lab] || KFAM.test(lab));
+
+function sma(a,i,n){ if(i<n-1) return null; let s=0; for(let k=i-n+1;k<=i;k++) s+=a[k]; return s/n; }
+
+let P={}, R={}, SIG=[], WAIT=[], STATS=[], FILTER='buy';
+
+function readP(){
+  const g=id=>parseFloat(document.getElementById(id).value);
+  P={volMA:Math.round(g('pVolMA'))||20, volCap:g('pCap')||1.5, runHigh:(g('pHigh')||30)/100};
+  R={cap:g('rCap')||0, maxPct:(g('rMax')||10)/100};
+  try{ localStorage.setItem('kline_params_v1', JSON.stringify(
+    ['pVolMA','pCap','pHigh','rCap','rMax'].reduce((a,id)=>(a[id]=document.getElementById(id).value,a),{}))); }catch(e){}
+}
+(function load(){ try{
+  const j=JSON.parse(localStorage.getItem('kline_params_v1')||'null'); if(!j) return;
+  for(const id in j){ const el=document.getElementById(id); if(el) el.value=j[id]; }
+}catch(e){} })();
+
+function sizeTxt(price){
+  if(!R.cap||!price) return '—';
+  const per=price/100, budget=R.cap*R.maxPct;
+  const lots=Math.floor(budget/(per*1000)), shares=Math.floor(budget/per);
+  if(lots>0) return lots+' 張';
+  if(shares>=1) return shares+' 股';
+  return '買不起';
+}
+
+function compute(){
+  readP();
+  SIG=[]; WAIT=[];
+  const statAgg={};
+  // 每日全市場 5 日中位數報酬（對齊到共同時間軸）
+  const med=new Array(MAXN).fill(null);
+  for(let day=0;day<MAXN;day++){
+    const arr=[];
+    for(const k of CODES){ const s=DB[k], off=MAXN-s.c.length, i=day-off;
+      if(i<0||i+5>=s.c.length) continue;
+      arr.push((s.c[i+5]-s.c[i])/s.c[i]); }
+    if(arr.length){ arr.sort((a,b)=>a-b); med[day]=arr[arr.length>>1]; }
+  }
+
+  for(const code of CODES){
+    const s=DB[code], L=s.c.length, off=MAXN-L, last=L-1;
+    if(!Array.isArray(s.m)) continue;
+    for(const r of s.m){
+      const i=r[0], lab=r[1], ty=r[2];
+      if(i<0||i>=L) continue;
+      const rule = RULE[lab] || null;
+      const vm = sma(s.v,i,P.volMA);
+      const vr = vm&&vm>0 ? s.v[i]/vm : null;
+      const span = rule?rule.span:1;
+      const lo = Math.min.apply(null, s.l.slice(Math.max(0,i-span+1), i+1));
+      const hi = Math.max.apply(null, s.h.slice(Math.max(0,i-span+1), i+1));
+
+      // 型態實證（扣掉大盤）
+      if(ty!=='WATCH' && i+5<L && med[i+off]!=null){
+        const ex=((s.c[i+5]-s.c[i])/s.c[i]) - med[i+off];
+        const a=statAgg[lab]||(statAgg[lab]={lab,ty,n:0,win:0,sum:0,days:{}});
+        a.n++; if(ty==='BUY'?ex>0:ex<0) a.win++; a.sum+=ex; a.days[i+off]=1;
+      }
+
+      // 今日訊號
+      if(i===last && isK(lab)){
+        SIG.push({code,name:s.n,lab,ty,i,close:s.c[last],vr,rule,
+          stop: ty==='SELL'?hi:lo, hiK:s.h[i], det:r[4]||''});
+      }
+      // 等 5~9 天過高追蹤：訊號是 5~9 天前、屬於底部反轉族
+      const age = last - i;
+      if(WAITFAM.test(lab) && age>=1 && age<=9){
+        let hit=-1, hitVr=null;
+        for(let d=5;d<=9;d++){ const j=i+d; if(j>last) break;
+          const vmj=sma(s.v,j,P.volMA);
+          if(s.c[j]>s.h[i] && vmj && s.v[j]>vmj){ hit=j; hitVr=s.v[j]/vmj; break; } }
+        WAIT.push({code,name:s.n,lab,i,age,hiK:s.h[i],close:s.c[last],
+          hit, hitVr, hitPx: hit>=0?s.c[hit]:null,
+          hitAge: hit>=0 ? last-hit : null,
+          stillAbove: hit>=0 ? s.c[last]>s.h[i] : null,
+          watching: age<5, stop:lo});
+      }
+    }
+  }
+  STATS=Object.values(statAgg).filter(a=>a.n>=25)
+    .sort((a,b)=>(b.win/b.n)-(a.win/a.n));
+  render();
+}
+
+const TABS=[['buy','今日買訊'],['sell','今日賣訊'],['wait','等過高追蹤'],['stat','型態實證']];
+const THEADS={
+  buy:'<tr><th>代號 / 名稱</th><th>型態</th><th class="num">收盤</th><th class="num">量/均量</th><th class="num" title="講義手寫：跌破紅棒的低點設停損，有引線的以引線的上下設停損">停損</th><th class="num">距停損</th><th class="num">張數</th><th>老師的條件</th></tr>',
+  sell:'<tr><th>代號 / 名稱</th><th>型態</th><th class="num">收盤</th><th class="num">量/均量</th><th class="num" title="講義手寫：跌破紅棒的低點設停損，有引線的以引線的上下設停損">停損</th><th class="num">距停損</th><th class="num">張數</th><th>老師的條件</th></tr>',
+  wait:'<tr><th>代號 / 名稱</th><th>型態</th><th class="num">訊號日</th><th class="num">第幾天</th><th class="num">要過的高點</th><th class="num">現價</th><th>狀態</th><th class="num">停損</th></tr>',
+  stat:'<tr><th>型態</th><th>方向</th><th class="num">訊號數</th><th class="num">集中天數</th><th class="num">勝率</th><th class="num">5日超額報酬</th><th>可信度</th></tr>'
+};
+
+function render(){
+  const counts={buy:SIG.filter(x=>x.ty==='BUY').length, sell:SIG.filter(x=>x.ty==='SELL').length,
+                wait:WAIT.length, stat:STATS.length};
+  document.getElementById('tabs').innerHTML = TABS.map(([k,l])=>
+    '<div class="tab'+(FILTER===k?' on':'')+'" data-f="'+k+'">'+l+'<span class="n">'+counts[k]+'</span></div>').join('');
+  document.getElementById('thead').innerHTML = THEADS[FILTER];
+  const tb=document.getElementById('tbody');
+  const note=document.getElementById('note');
+  note.innerHTML='';
+
+  if(FILTER==='stat'){
+    note.innerHTML='<div class="warnbox"><b>這張表要小心看。</b>'+
+      '勝率是用你 <code>db.js</code> 裡 '+MAXN+' 個交易日算的，而且已經<b>扣掉當天全市場的中位數報酬</b>'+
+      '（不扣的話會算出「下降三法 97% 勝率」這種假數字 —— 因為同一個型態常常全市場同一天一起出現，'+
+      '接下來是大盤在動，不是型態在動）。<br>'+
+      '<b>「集中天數」才是真正的樣本數。</b>訊號數 100 但集中天數只有 5，代表其實只觀察到 5 次，'+
+      '不管勝率多高都不可信。這也是老師把兩個 80% 訊號相乘算成「九成多」時犯的同一個問題。<br>'+
+      '另外這段期間只涵蓋一個行情（先大跌再反彈），換一個行情數字會不一樣。<br>'+
+      '這張表<b>連形態類（箱型、W底、頭肩、三角收斂…）一起列</b>當對照，買賣訊那兩頁則只列 K 線。</div>';
+    if(!STATS.length){ tb.innerHTML='<tr><td colspan="7" class="empty">樣本不足</td></tr>'; return; }
+    tb.innerHTML=STATS.map(a=>{
+      const nd=Object.keys(a.days).length;
+      const wr=a.win/a.n, ex=a.sum/a.n;
+      const trust = nd>=25?['ok','可參考']:nd>=12?['warn','樣本偏少']:['warn','幾乎只有一次行情'];
+      const good = (a.ty==='BUY'? ex>0 : ex<0);
+      return '<tr><td>'+a.lab+'</td>'+
+        '<td class="'+(a.ty==='BUY'?'dirL':'dirS')+'">'+(a.ty==='BUY'?'買':'賣')+'</td>'+
+        '<td class="num">'+a.n+'</td>'+
+        '<td class="num">'+nd+'</td>'+
+        '<td class="num">'+(100*wr).toFixed(1)+'%</td>'+
+        '<td class="num" style="color:'+(good?'var(--blue)':'var(--orange)')+'">'+(100*ex).toFixed(2)+'%</td>'+
+        '<td><span class="badge '+trust[0]+'">'+trust[1]+'</span>'+
+          (good?'':' <span class="muted">方向與實證相反</span>')+'</td></tr>';
+    }).join('');
+    return;
+  }
+
+  if(FILTER==='wait'){
+    note.innerHTML='<div class="warnbox">老師在講 <b>T 字線</b>（長下影線／長下影十字）時教這條：訊號那根 K 之後'+
+      '<b>第 1 到 4 天先不要看，第 5 天開始看</b>有沒有過這根 K 的高點，而且<b>過高那天一定要帶量</b>。<br>'+
+      '我拿你的資料驗過：長下影線(低檔) 當天就買是 21.8% 勝率／超額 −4.15%，'+
+      '改成等 5~9 天過高帶量變成 34.4%／−2.37%，有救回來但<b>還是負的</b>。'+
+      '同一條規則套到貫穿線上反而把 69.3% 砍成 32.5%，所以我只套在底部反轉這一類，沒有當通則。</div>';
+    if(!WAIT.length){ tb.innerHTML='<tr><td colspan="8" class="empty">最近 9 天沒有這類訊號</td></tr>'; return; }
+    // 今天才觸發的排最前，再來是過高後還站在上面的，然後是已跌回的、未過高的、觀察中的
+    const rank=w=> w.hit<0 ? (w.watching?4:3)
+                 : (w.hitAge===0 ? 0 : (w.stillAbove?1:2));
+    WAIT.sort((a,b)=> (rank(a)-rank(b)) || ((a.hitAge==null?99:a.hitAge)-(b.hitAge==null?99:b.hitAge)) || (b.age-a.age));
+    const nToday=WAIT.filter(w=>w.hitAge===0).length,
+          nAbove=WAIT.filter(w=>w.hit>=0&&w.hitAge>0&&w.stillAbove).length,
+          nBack =WAIT.filter(w=>w.hit>=0&&w.hitAge>0&&!w.stillAbove).length,
+          nMiss =WAIT.filter(w=>w.hit<0&&!w.watching).length,
+          nWatch=WAIT.filter(w=>w.watching).length;
+    note.innerHTML += '<div class="warnbox" style="background:rgba(90,162,242,.07);border-color:rgba(90,162,242,.3);color:var(--text2)">'+
+      '<b style="color:var(--blue)">'+nToday+'</b> 檔今天過高且帶量（這才是進場點）　／　'+
+      nAbove+' 檔前幾天觸發、現在還站在高點上　／　'+
+      nBack+' 檔觸發後又跌回高點以下（<b style="color:var(--orange)">錯過了</b>）　／　'+
+      nMiss+' 檔已滿 5 天還沒過高　／　'+nWatch+' 檔還在第 1~4 天（先不要看）</div>';
+    tb.innerHTML=WAIT.map(w=>{
+      let st;
+      if(w.hit>=0){
+        const when=dstr(w.code,w.hit)+' 過高帶量 '+w.hitVr.toFixed(2)+'倍';
+        if(w.hitAge===0) st='<span class="badge buy">今天 '+when+' → 進場點</span>';
+        else if(w.stillAbove) st='<span class="badge ok">'+when+'（'+w.hitAge+' 天前）・現價仍在高點上</span>';
+        else st='<span class="badge warn">'+when+'（'+w.hitAge+' 天前）・已跌回高點以下，錯過了</span>';
+      }
+      else if(w.watching) st='<span class="badge watch">第 '+w.age+' 天 — 老師說先不要看</span>';
+      else st='<span class="badge warn">第 '+w.age+' 天，還沒過高（或過高但沒量）</span>';
+      return '<tr><td><b>'+w.code+'</b> '+w.name+'</td><td>'+w.lab+'</td>'+
+        '<td class="num">'+dstr(w.code,w.i)+'</td><td class="num">'+w.age+'</td>'+
+        '<td class="num">'+px(w.hiK)+'</td><td class="num">'+px(w.close)+'</td>'+
+        '<td>'+st+'</td><td class="num">'+px(w.stop)+'</td></tr>';
+    }).join('');
+    return;
+  }
+
+  const want = FILTER==='buy'?'BUY':'SELL';
+  const list = SIG.filter(x=>x.ty===want).sort((a,b)=>(b.vr||0)-(a.vr||0));
+  if(!list.length){ tb.innerHTML='<tr><td colspan="8" class="empty">最後一個交易日沒有這個方向的 K 線訊號</td></tr>'; return; }
+  tb.innerHTML=list.map(x=>{
+    const gap = x.ty==='SELL' ? (x.stop-x.close)/x.close : (x.close-x.stop)/x.close;
+    const rule=x.rule;
+    return '<tr><td><b>'+x.code+'</b> '+x.name+'</td>'+
+      '<td>'+x.lab+(rule?'<br><span class="muted">'+rule.note+'</span>':'')+'</td>'+
+      '<td class="num">'+px(x.close)+'</td>'+
+      '<td class="num">'+(x.vr?x.vr.toFixed(2)+'x':'—')+'</td>'+
+      '<td class="num">'+px(x.stop)+'</td>'+
+      '<td class="num">'+pctf(gap)+'</td>'+
+      '<td class="num">'+sizeTxt(x.close)+'</td>'+
+      '<td>'+(rule?'<b>'+rule.vol+'</b><br>':'')+'<span class="muted">'+x.det+'</span></td></tr>';
+  }).join('');
+}
+
+document.getElementById('tabs').addEventListener('click', e=>{
+  const t=e.target.closest('.tab'); if(!t) return;
+  FILTER=t.dataset.f; render();
+});
+['pVolMA','pCap','pHigh'].forEach(id=>
+  document.getElementById(id).addEventListener('input',()=>{
+    clearTimeout(window.__t); window.__t=setTimeout(compute,300); }));
+['rCap','rMax'].forEach(id=>
+  document.getElementById(id).addEventListener('input',()=>{
+    clearTimeout(window.__r); window.__r=setTimeout(()=>{readP();render();},250); }));
+
+if(!CODES.length){
+  document.getElementById('tbody').innerHTML='<tr><td class="empty">讀不到 db.js 的日線資料</td></tr>';
+}else{
+  const s0=DB[CODES[0]];
+  document.getElementById('hint').textContent =
+    '共 '+CODES.length+' 檔、每檔最多 '+MAXN+' 個交易日'+
+    (REF?'（'+fmtd(REF[0])+'～'+fmtd(REF[REF.length-1])+'）':'')+'。'+
+    '停損依講義手寫：多方用訊號K（含多根型態）的最低點，空方用最高點；有影線就用影線。';
+  document.getElementById('footer').innerHTML =
+    '型態偵測沿用本站 <code>db.js</code>，條件（含影線完整包覆、砲管過昨高 3%、三根都沒出量…）是你 pipeline 算的。'+
+    '這頁加的是老師的量能二選一、停損位置、持有天數、等 5~9 天過高追蹤，以及扣掉大盤的型態實證。';
+  setTimeout(compute,30);
+}
+})();
+</script>
+</body>
+</html>

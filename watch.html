@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>老師點名</title>
+<style>
+:root{--bg:#0e0e10;--bg2:#18181b;--bg3:#222226;--border:#2e2e33;
+--text:#f0f0f2;--text2:#a0a0a8;--text3:#66666e;
+--gold:#d4af37;--red:#f2555a;--green:#3ddc84;--blue:#5aa2f2;--orange:#f2a044;--purple:#a78bfa;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft JhengHei',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+.page{max-width:1100px;margin:0 auto;padding:1.5rem 1rem 4rem;}
+header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:4px;}
+h1{font-size:22px;font-weight:600;letter-spacing:1px;}
+h1 span{color:var(--gold);}
+.nav{font-size:13px;color:var(--blue);text-decoration:none;border:1px solid var(--border);border-radius:99px;padding:3px 12px;white-space:nowrap;}
+.subtitle{font-size:13px;color:var(--text2);margin-bottom:1.25rem;line-height:1.7;}
+.subtitle b{color:var(--gold);}
+code{background:var(--bg3);padding:1px 5px;border-radius:4px;font-size:12px;}
+
+.panel{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:14px;}
+.panel h3{font-size:13px;color:var(--text2);font-weight:500;margin-bottom:10px;}
+.ctrls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--text2);}
+.ctrls input[type=text]{width:120px;padding:6px 9px;border:1px solid var(--border);border-radius:6px;background:var(--bg3);color:var(--text);font-size:13px;}
+.btn{padding:6px 14px;border-radius:6px;border:1px solid var(--border);background:var(--bg3);color:var(--text);font-size:13px;cursor:pointer;}
+.btn:hover{border-color:var(--blue);color:var(--blue);}
+.hint{font-size:12px;color:var(--text3);margin-top:8px;line-height:1.7;}
+
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+.tab{padding:7px 14px;border-radius:99px;border:1px solid var(--border);background:var(--bg2);color:var(--text2);font-size:13px;cursor:pointer;white-space:nowrap;}
+.tab.on{background:var(--blue);border-color:var(--blue);color:#06121f;font-weight:600;}
+.tab .n{opacity:.75;margin-left:4px;font-size:11px;}
+
+.tblwrap{border:1px solid var(--border);border-radius:10px;background:var(--bg2);overflow-x:auto;}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:860px;}
+th,td{padding:9px 10px;border-bottom:1px solid var(--bg3);text-align:left;vertical-align:top;}
+th{color:var(--text2);font-weight:500;font-size:12px;background:var(--bg2);}
+td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;}
+tbody tr{cursor:pointer;}
+tbody tr:hover{background:var(--bg3);}
+tbody tr:last-child td{border-bottom:none;}
+.empty{text-align:center;color:var(--text3);padding:28px 10px;}
+.badge{display:inline-block;padding:2px 7px;border-radius:99px;font-size:11px;font-weight:600;white-space:nowrap;margin:1px 0;}
+.badge.buy{background:rgba(242,85,90,.16);color:var(--red);}
+.badge.sell{background:rgba(61,220,132,.16);color:var(--green);}
+.badge.watch{background:rgba(167,139,250,.16);color:var(--purple);}
+.badge.warn{background:rgba(242,160,68,.16);color:var(--orange);}
+.badge.ok{background:rgba(90,162,242,.16);color:var(--blue);}
+.badge.hold{background:rgba(90,162,242,.16);color:var(--blue);}
+.up{color:var(--red);} .dn{color:var(--green);}
+.muted{color:var(--text3);font-size:11px;}
+.src{font-size:11px;color:var(--gold);}
+.detail{background:var(--bg3);}
+.detail td{padding:12px 14px;font-size:12px;color:var(--text2);line-height:1.85;}
+.detail b{color:var(--text);}
+.detail .sec{margin-top:9px;padding-top:8px;border-top:1px solid rgba(255,255,255,.06);}
+.detail .sec:first-child{margin-top:0;border-top:none;padding-top:0;}
+.detail .lbl{color:var(--gold);font-size:11px;letter-spacing:1px;}
+.quote{background:rgba(212,175,55,.07);border-left:2px solid var(--gold);padding:7px 11px;margin:5px 0;border-radius:0 6px 6px 0;color:var(--text);}
+.x{color:var(--text3);cursor:pointer;padding:0 4px;}
+.x:hover{color:var(--red);}
+.footer{font-size:12px;color:var(--text3);margin-top:18px;line-height:1.8;}
+</style>
+</head>
+<body>
+<div class="page">
+<header>
+  <h1><span>◆</span> 老師點名</h1>
+  <a class="nav" href="tools.html">◆ 全部工具</a>
+  <a class="nav" href="gap.html">◆ 缺口戰法</a>
+  <a class="nav" href="kline.html">◆ K 線型態</a>
+</header>
+<p class="subtitle">
+  康老師課堂上點名過的股票。一眼看到每一檔現在在<b>缺口戰法</b>、<b>K 線型態</b>、<b>處置</b>各是什麼狀態。
+  點任一列展開，會看到老師當初怎麼講的，加上缺口班車明細。
+</p>
+
+<div class="panel">
+  <h3>自己加股票</h3>
+  <div class="ctrls">
+    <input type="text" id="addCode" placeholder="代號，例如 2330" maxlength="8">
+    <input type="text" id="addNote" placeholder="備註（選填）" maxlength="40" style="width:200px">
+    <button class="btn" id="addBtn">加入</button>
+    <button class="btn" id="resetBtn">只留老師點名的</button>
+  </div>
+  <div class="hint" id="hint"></div>
+</div>
+
+<div class="tabs" id="tabs"></div>
+<div class="tblwrap">
+  <table>
+    <thead><tr>
+      <th>代號 / 名稱</th><th class="num">現價</th><th class="num">漲跌</th>
+      <th>月線</th><th>MACD</th><th>缺口戰法</th><th>今日 K 線</th><th>處置</th><th></th>
+    </tr></thead>
+    <tbody id="tbody"><tr><td colspan="9" class="empty">計算中…</td></tr></tbody>
+  </table>
+</div>
+
+<div class="footer" id="footer"></div>
+</div>
+
+<script src="db.js"></script>
+<script src="data.js"></script>
+<script>
+(function(){
+'use strict';
+const DB = window.DB_FULL || {};
+const DISP = (window.DISPOSITION_DATA && window.DISPOSITION_DATA.dispositions) || [];
+const px = x => (x/100).toFixed(2);
+const pct = x => (x*100).toFixed(1)+'%';
+
+/* 老師課堂點名清單 —— 第 4、5 堂與 12/12、12/26 */
+const TEACHER = [
+ {c:'6241', src:'12/26 缺口課・實例七', q:'最大的突破缺口＋最大的中繼缺口，三角收斂突破、底部爆大量。已經漲了 11 根漲停，老師在第 5 根時跟同學講，第 6 根還買得到。高檔沒爆量所以不賣；12/25 盤中漲停又打回來，1 張都沒賣。說禮拜一要賣，同學要幾張都給。去年 8 月被警告財報編不出來才 8 元，主力不管基本面照樣拉到 30 元。'},
+ {c:'2327', src:'12/26 實例十五 ＋ 12/12 黑三兵', q:'空方突破缺口：三角收斂跌破、黑 K、不帶量、跌破 3 條短均線。老師沒空在 1000，是空在 500；最近一次放空約 550 幾。用三角收斂算出來的目標一定會跌破 400。下殺出量時才有一點點回補的理由，但反彈逃命之後還是要賣。說每個禮拜都會來講國巨，漲跌都講。12/12 則是先出現內困三日翻黑，之後一路下跌、連續好幾次黑三兵都沒出量。'},
+ {c:'3443', src:'12/26 實例十四 ＋ 12/12 紅三兵', q:'箱型突破，帶量、站上短均線，買在約 2900。一路上缺口都沒回補，漲到約 5900（一開始說 8000 後來更正）。反向跳空黑 K 出現，賣在約 5500，不可能賣在最高的 5950。1 個月每張賺 200 多萬，中途被洗掉也賺約 100 萬。12/12 講紅三兵時也是這檔，從 3000 多一路買到 6000 多，出現 3 次紅三兵全部成功。'},
+ {c:'6217', src:'12/26 實例十二', q:'三角收斂突破、站上短均線＝突破缺口，買。之後中繼缺口 ×4。反向跳空出現先賣一次，後來發現那是上升趨勢裡的下降楔形，所以賣錯了；後來又出現新的突破缺口再買回來。100 張 6 天賺 400 多萬，整段從 65 抱到 290 幾、約 3 個月。中間震盪抱得住是因為改用長紅棒移動式停利（第 5 堂課會教）。'},
+ {c:'4174', src:'12/26 實例十七', q:'三角收斂突破。形態越大力道越強，它強就是因為形態大。突破缺口 → 中繼缺口 ×3，一路上「缺口不要回補」這 6 個字一直抱住，不要被洗掉。'},
+ {c:'3147', src:'12/26 實例十六（同學提問）', q:'同學問是不是假突破，老師說不是 —— 形態只有圖上那一個，它已經突破成功了。量有沒有超過平均量 1.5 倍？目測已經超過很多，所以屬於高檔爆大量，要賣的話賣在高檔爆大量的那根黑 K。那裡同時是空頭母子線，不只賣出還可以放空，不用看量；之後立刻出現黑三兵，用哪一招都會賺錢。'},
+ {c:'2002', src:'12/26 實例十三', q:'大盤 1 萬點時 19 元，5 萬點時也約 18、19 元，大家都覺得它不會動。但出現三角收斂的突破缺口（紅 K、帶量、站上短均線）一樣會漲：突破缺口、中繼缺口、竭盡缺口，跳 3 下。重點是這一套用在每一檔都可以，牛皮股也會動。'},
+ {c:'2498', src:'12/26 實例三 ＋ 12/12 下降三法', q:'12/26：扁箱型，跳空帶量過箱型＝突破缺口，買在 39.1。之後連續好幾個中繼缺口，其中一個只回補一半 → 不准賣，要全部回補才能賣；高檔也沒爆量所以不要被洗掉。高檔爆大量＝條件 1 成立，賣在黑 K 約 93。整段最低約 33.7、最高約 97.3。12/12 則是講義的下降三法範例（2022 年 1 月，高點 89.50／88.40 一帶）。'},
+ {c:'2033', src:'12/26 實例八', q:'連虧 12 年的鋼鐵股。扁箱型、跳空帶量大缺口突破，買在約 19，一路都沒回補缺口所以一直抱，賣在約 75.1（最高 83.8）。用圓形底看：形態要超過 6 個月、要有量縮，沒這兩點就不是圓形底；目標保底是起漲價 ×2（15×2＝30），但到 30 還不能賣，形態越大力道越強。為什麼賣在 75 —— 當天高檔爆大量。他多等 1 個月等跌破上升趨勢線才賣，結果也是 75，沒多賺。結論：看到高檔爆大量就直接賣。'},
+ {c:'1325', src:'12/26 同學提問', q:'同學問有沒有 W 底。老師說算，但形態太小 —— 他只做大形態不做小形態，同學要買他不反對。這檔有消息面影響（病毒疫情新聞），同一個消息 1、2 個月前就報過一次、分 2 次報，上次出新聞時股價在高點。結論：看線形做，不要看新聞做。'},
+ {c:'3037', src:'12/12 陽吞噬', q:'從 1000 跌到 400：有波段、有新低，紅 K 把昨天的 K 線連影線全部吃掉＝陽吞噬，這是在 500 元左右買的唯一理由。之後 2 個禮拜漲一倍、最高到 858，老師賣在 700 多，7 天賺 70%。那天同時出現 20 幾檔陽吞噬，都漲了 30% 到 50%，欣興漲最多。'},
+ {c:'2454', src:'12/12 烏鴉', q:'出現 2 隻烏鴉後一瀉千里。老師當時在 5000 元附近說要賣，有學員說外資目標價 7000，老師不理會照 K 線訊號做。結果跌到 3100，一張差約 240 萬。心態：不要帶著包袱來上課，照訊號做。烏鴉四項檢查 —— 有沒有波段？有沒有新高？有沒有兩隻？有沒有天空（缺口）？'},
+ {c:'1524', src:'12/12 K 線總結講義', q:'講義「K線總結：長風破浪會有時」。低點 12.90 出現紅三兵 → 十字線中繼 → 多頭戰車 → 上升三法 → 再一次紅三兵 → 高點 20.20 出現長上影線、高檔爆大量（主力在賣出量），把股票賣掉。停損：跌破紅棒的低點；有引線的以引線的上下設停損。'},
+];
+
+/* ---- 缺口引擎（與 gap.html 同一套，只取目前還在跑的班車） ---- */
+const BREAK_UP = ['箱型突破','W底突破','頭肩底突破','三角收斂突破','多頭旗形突破',
+  '下降趨勢線突破','下降鐵軌突破','圓形底發動','圓形底(類8099)',
+  '箱型突破(無量)','W底(突破無量)','頭肩底(突破無量)','三角收斂突破(無量)',
+  '多頭旗形(突破無量)','下降趨勢線突破(無量)','下降鐵軌(突破無量)'];
+const BREAK_DN = ['箱型跌破','M頭跌破','頭肩頂跌破','三角收斂跌破','空頭旗形跌破',
+  '上升趨勢線跌破','上升鐵軌跌破','圓形頂跌破'];
+const BOTTOM=/W底|頭肩底|圓形底|下降趨勢線|下降鐵軌/;
+const P={gapMin:0.005,volMA:20,volCap:1.5,longBody:0.05,runWin:60,runHigh:0.30,boxPct:0.15,boxBars:20};
+function sma(a,i,n){if(i<n-1)return null;let s=0;for(let k=i-n+1;k<=i;k++)s+=a[k];return s/n;}
+
+function bowlOK(s,dir){
+  const N=s.c.length, arr=dir>0?s.l:s.h;
+  const ext=dir>0?Math.min.apply(null,arr):Math.max.apply(null,arr), ei=arr.indexOf(ext);
+  const near=s.c.filter(x=>dir>0?x<=ext*1.05:x>=ext*0.95).length;
+  const X=s.c.map((_,i)=>(i-(N-1)/2)/((N-1)/2)),Y=s.c;
+  let S=[0,0,0,0,0],T=[0,0,0];
+  for(let i=0;i<N;i++){const x=X[i],y=Y[i];
+    S[0]+=1;S[1]+=x;S[2]+=x*x;S[3]+=x*x*x;S[4]+=x*x*x*x;
+    T[0]+=y;T[1]+=x*y;T[2]+=x*x*y;}
+  const A=[[S[4],S[3],S[2],T[2]],[S[3],S[2],S[1],T[1]],[S[2],S[1],S[0],T[0]]];
+  for(let i=0;i<3;i++){let pv=i;
+    for(let j=i+1;j<3;j++) if(Math.abs(A[j][i])>Math.abs(A[pv][i])) pv=j;
+    const t=A[i];A[i]=A[pv];A[pv]=t;
+    for(let j=0;j<3;j++){if(j===i)continue;const f=A[j][i]/A[i][i];for(let k=i;k<4;k++)A[j][k]-=f*A[i][k];}}
+  const a=A[0][3]/A[0][0],b=A[1][3]/A[1][1],cc=A[2][3]/A[2][2];
+  const yb=T[0]/N;let sr=0,ss=0;
+  for(let i=0;i<N;i++){const f=a*X[i]*X[i]+b*X[i]+cc;sr+=(Y[i]-f)*(Y[i]-f);ss+=(Y[i]-yb)*(Y[i]-yb);}
+  const r2=ss>0?1-sr/ss:0;
+  return (ei/N>=0.25&&ei/N<=0.75)&&(near/N>=0.15)&&((dir>0?a>0:a<0)&&r2>=0.5);
+}
+
+function boxAt(s,gapIdx,dir){
+  for(let back=1;back<=5;back++){
+    const end=gapIdx-back; if(end<P.boxBars) continue;
+    let hi=-Infinity,lo=Infinity,k=end;
+    for(;k>=0;k--){ const nh=Math.max(hi,s.h[k]),nl=Math.min(lo,s.l[k]);
+      if(nl<=0||(nh-nl)/nl>P.boxPct) break; hi=nh; lo=nl; }
+    const st=k+1,len=end-st+1;
+    if(len<P.boxBars) continue;
+    const cl=s.c[gapIdx];
+    if(!(dir>0?cl>hi:cl<lo)) continue;
+    return {lab:'箱型(自己抓)',own:true,hi,lo,len};
+  }
+  return null;
+}
+
+function gapTrip(code){
+  const s=DB[code]; if(!s||!s.c||s.c.length<30) return null;
+  const o=s.o,h=s.h,l=s.l,c=s.c,v=s.v,N=c.length;
+  const mByDay={}; if(Array.isArray(s.m)) for(const r of s.m)(mByDay[r[0]]=mByDay[r[0]]||[]).push(r);
+  const BW={1:bowlOK(s,1),'-1':bowlOK(s,-1)};
+  const brkDn=[],brkUp=[];{let a=-1,b=-1;
+    for(let i=0;i<N;i++){const rr=mByDay[i];
+      if(rr)for(const r of rr){if(BREAK_DN.indexOf(r[1])>=0)a=i;if(BREAK_UP.indexOf(r[1])>=0)b=i;}
+      brkDn[i]=a;brkUp[i]=b;}}
+  const ma5=[],ma10=[],ma20=[],vma=[],runUp=[],runDn=[];
+  for(let i=0;i<N;i++){
+    ma5[i]=sma(c,i,5);ma10[i]=sma(c,i,10);ma20[i]=sma(c,i,20);vma[i]=sma(v,i,P.volMA);
+    const aU=brkDn[i]>=0?Math.max(brkDn[i],i-P.runWin+1):Math.max(0,i-P.runWin+1);
+    const aD=brkUp[i]>=0?Math.max(brkUp[i],i-P.runWin+1):Math.max(0,i-P.runWin+1);
+    let lo=Infinity;for(let k=aU;k<=i;k++)if(l[k]<lo)lo=l[k];
+    let hi=-Infinity;for(let k=aD;k<=i;k++)if(h[k]>hi)hi=h[k];
+    runUp[i]=lo>0?(c[i]-lo)/lo:0; runDn[i]=hi>0?(hi-c[i])/hi:0;
+  }
+  const flatUp=i=>i>0&&c[i]===o[i]&&c[i]>=c[i-1]*1.095;
+  const flatDn=i=>i>0&&c[i]===o[i]&&c[i]<=c[i-1]*0.905;
+  const isRed=i=>c[i]>o[i]||flatUp(i), isBlk=i=>c[i]<o[i]||flatDn(i);
+  function patAt(i,dir){const want=dir>0?BREAK_UP:BREAK_DN;const rr=mByDay[i];if(!rr)return boxAt(s,i,dir);
+    for(const r of rr){ if(want.indexOf(r[1])<0)continue;
+      if(/圓形/.test(r[1]) && !BW[dir>0?1:'-1']) continue;
+      return {lab:r[1]}; }
+    return boxAt(s,i,dir); }
+  function volOK(i,dir,pat){
+    const vm=vma[i]; if(!vm||vm<=0) return {ok:null,r:null};
+    const r=v[i]/vm; const lab=pat&&pat.lab;
+    let high;
+    if(pat&&pat.own){ const base=dir>0?pat.hi:pat.lo;
+      const run=dir>0?(c[i]-base)/base:(base-c[i])/base; high=run>=P.runHigh; }
+    else high = (lab&&BOTTOM.test(lab)) ? false : ((dir>0?runUp[i]:runDn[i])>=P.runHigh);
+    return {ok: dir>0 ? (high ? (r>1&&r<=P.volCap) : r>1) : r<=1, r, high};
+  }
+  const gaps=[];
+  for(let i=1;i<N;i++){
+    if(l[i]>h[i-1]){const sz=(l[i]-h[i-1])/h[i-1]; if(sz>=P.gapMin)gaps.push({i,dir:1,top:l[i],bot:h[i-1],size:sz});}
+    else if(h[i]<l[i-1]){const sz=(l[i-1]-h[i])/l[i-1]; if(sz>=P.gapMin)gaps.push({i,dir:-1,top:l[i-1],bot:h[i],size:sz});}
+  }
+  const used={};
+  let best=null;
+  for(let gi=0;gi<gaps.length;gi++){
+    if(used[gi])continue;
+    const g0=gaps[gi],dir=g0.dir,pat=patAt(g0.i,dir);
+    if(!pat)continue;
+    const col=dir>0?isRed(g0.i):isBlk(g0.i);
+    const vo=volOK(g0.i,dir,pat);
+    const maOK=(ma5[g0.i]!=null&&ma20[g0.i]!=null)&&
+      (dir>0?(c[g0.i]>ma5[g0.i]&&c[g0.i]>ma10[g0.i]&&c[g0.i]>ma20[g0.i])
+            :(c[g0.i]<ma5[g0.i]&&c[g0.i]<ma10[g0.i]&&c[g0.i]<ma20[g0.i]));
+    if(!(col&&vo.ok===true&&maOK))continue;
+    const legs=[{...g0,role:'突破'}];
+    let fill=-1;
+    for(let k=g0.i+1;k<N;k++){ if(dir>0?l[k]<=g0.bot:h[k]>=g0.top){fill=k;break;} }
+    for(let k=gi+1;k<gaps.length;k++){
+      const g=gaps[k]; if(fill>=0&&g.i>fill)break;
+      if(g.dir!==dir)continue;
+      used[k]=1;
+      let m=0;for(const L of legs)if(L.role.indexOf('中繼')===0)m++;
+      legs.push({...g,role:'中繼'+(m+1)});
+    }
+    let exit=null;
+    if(fill>=0) exit={day:fill,why:'突破缺口被回補 → 停損',px:c[fill]};
+    if(legs.length>=3&&!exit){
+      for(let k=legs[2].i+1;k<N;k++){ if(fill>=0&&k>fill)break;
+        if(vma[k]>0&&v[k]/vma[k]>P.volCap){
+          const ratio=(v[k]/vma[k]).toFixed(1);
+          let sd=-1;
+          for(let j=k;j<N;j++){ if(fill>=0&&j>fill)break;
+            if(dir>0?isBlk(j):isRed(j)){ sd=j; break; } }
+          if(sd<0) break;
+          exit={day:sd,why:'第3個缺口後爆大量 '+ratio+'倍 → 等到'+(dir>0?'黑':'紅')+'K 賣出',px:c[sd]};
+          break;
+        } }
+    }
+    const t={dir,legs,exit,open:!exit,stop:dir>0?g0.bot:g0.top,entry:c[g0.i],
+             lastGapIdx:legs[legs.length-1].i,pat:pat.lab};
+    if(!best || t.legs[0].i>best.legs[0].i) best=t;
+  }
+  return best;
+}
+
+function macdOf(s){
+  const c=s.c,N=c.length;
+  const ema=(arr,n)=>{const k=2/(n+1);let e=arr[0];const out=[e];
+    for(let i=1;i<arr.length;i++){e=arr[i]*k+e*(1-k);out.push(e);}return out;};
+  const e12=ema(c,12),e26=ema(c,26);
+  const dif=c.map((_,i)=>e12[i]-e26[i]);
+  const sig=ema(dif,9);
+  return {dif:dif[N-1],sig:sig[N-1]};
+}
+
+/* ---- 清單管理 ---- */
+const KEY='watch_list_v1';
+function loadList(){
+  let extra=[];
+  try{ extra=JSON.parse(localStorage.getItem(KEY)||'[]'); }catch(e){}
+  return TEACHER.concat(extra.filter(x=>x&&x.c&&!TEACHER.some(t=>t.c===x.c)));
+}
+function saveExtra(arr){ try{ localStorage.setItem(KEY,JSON.stringify(arr)); }catch(e){} }
+function getExtra(){ try{ return JSON.parse(localStorage.getItem(KEY)||'[]'); }catch(e){ return []; } }
+
+let FILTER='all', ROWS=[];
+
+function build(){
+  const list=loadList();
+  ROWS=list.map(item=>{
+    const s=DB[item.c];
+    if(!s||!s.c) return {...item, missing:true};
+    const N=s.c.length, last=N-1;
+    const close=s.c[last], prev=N>1?s.c[last-1]:close;
+    const chg=prev?(close-prev)/prev:0;
+    const ma20=sma(s.c,last,20);
+    const md=macdOf(s);
+    const zone=(md.dif>0&&md.sig>0)?'above':(md.dif<0&&md.sig<0)?'below':null;
+    const trip=gapTrip(item.c);
+    const todaySig=(Array.isArray(s.m)?s.m:[]).filter(r=>r[0]===last);
+    const disp=DISP.filter(d=>d.code===item.c)
+      .sort((a,b)=>String(b.start).localeCompare(String(a.start)));
+    return {...item, name:s.n, close, chg, ma20, md, zone, trip, todaySig, disp, N};
+  });
+  render();
+}
+
+const TABS=[['all','全部'],['teacher','老師點名'],['act','今天有訊號'],['disp','處置中']];
+function hasAct(r){
+  if(r.missing) return false;
+  if(r.trip&&r.trip.open&&r.trip.lastGapIdx===r.N-1) return true;
+  if(r.trip&&r.trip.exit&&r.trip.exit.day===r.N-1) return true;
+  return r.todaySig.some(x=>x[2]==='BUY'||x[2]==='SELL');
+}
+function inDisp(r){
+  if(r.missing||!r.disp.length) return false;
+  const today=new Date().toISOString().slice(0,10);
+  return r.disp.some(d=>d.start<=today && today<=(d.adjEnd||d.end));
+}
+
+function render(){
+  const counts={all:ROWS.length, teacher:ROWS.filter(r=>TEACHER.some(t=>t.c===r.c)).length,
+                act:ROWS.filter(hasAct).length, disp:ROWS.filter(inDisp).length};
+  document.getElementById('tabs').innerHTML=TABS.map(([k,l])=>
+    '<div class="tab'+(FILTER===k?' on':'')+'" data-f="'+k+'">'+l+'<span class="n">'+counts[k]+'</span></div>').join('');
+
+  let list=ROWS;
+  if(FILTER==='teacher') list=ROWS.filter(r=>TEACHER.some(t=>t.c===r.c));
+  if(FILTER==='act') list=ROWS.filter(hasAct);
+  if(FILTER==='disp') list=ROWS.filter(inDisp);
+
+  const tb=document.getElementById('tbody');
+  if(!list.length){ tb.innerHTML='<tr><td colspan="9" class="empty">沒有符合的股票</td></tr>'; return; }
+
+  tb.innerHTML=list.map((r,ix)=>{
+    if(r.missing) return '<tr data-i="'+ROWS.indexOf(r)+'"><td><b>'+r.c+'</b></td>'+
+      '<td colspan="7" class="muted">不在 db.js 的日線資料裡（可能已下市、或不在抓取清單）</td>'+
+      '<td>'+(TEACHER.some(t=>t.c===r.c)?'':'<span class="x" data-del="'+r.c+'">✕</span>')+'</td></tr>';
+
+    const maTxt = r.ma20==null ? '—'
+      : (r.close>r.ma20 ? '<span class="up">站上 '+px(r.ma20)+'</span>' : '<span class="dn">跌破 '+px(r.ma20)+'</span>');
+    const mdTxt = r.zone==='above' ? '<span class="up">0 軸上</span>'
+                : r.zone==='below' ? '<span class="dn">0 軸下</span>'
+                : '<span class="muted">0 軸附近</span>';
+    let gapTxt='<span class="muted">無班車</span>';
+    if(r.trip){
+      const t=r.trip, isNew=t.lastGapIdx===r.N-1;
+      if(t.open) gapTxt='<span class="badge '+(isNew?'buy':'hold')+'">'+(t.dir>0?'多':'空')+
+        '・缺口'+t.legs.length+'個'+(isNew?'（今天）':'')+'</span><br><span class="muted">停損 '+px(t.stop)+'</span>';
+      else gapTxt='<span class="badge watch">已出場</span><br><span class="muted">'+t.exit.why+'</span>';
+    }
+    const sigTxt = r.todaySig.length
+      ? r.todaySig.map(x=>'<span class="badge '+(x[2]==='BUY'?'buy':x[2]==='SELL'?'sell':'watch')+'">'+x[1]+'</span>').join(' ')
+      : '<span class="muted">—</span>';
+    const d0=r.disp[0];
+    const today=new Date().toISOString().slice(0,10);
+    let dispTxt='<span class="muted">—</span>';
+    if(d0){
+      const active = d0.start<=today && today<=(d0.adjEnd||d0.end);
+      dispTxt='<span class="badge '+(active?'warn':'watch')+'">'+d0.round+'</span><br>'+
+        '<span class="muted">'+d0.start.slice(5)+'~'+(d0.adjEnd||d0.end).slice(5)+' '+d0.measure+
+        (active?'（處置中）':'')+'</span>';
+    }
+    return '<tr data-i="'+ROWS.indexOf(r)+'">'+
+      '<td><b>'+r.c+'</b> '+r.name+'<br><span class="src">'+(r.src||r.note||'自己加的')+'</span></td>'+
+      '<td class="num">'+px(r.close)+'</td>'+
+      '<td class="num '+(r.chg>0?'up':r.chg<0?'dn':'')+'">'+(r.chg>0?'+':'')+pct(r.chg)+'</td>'+
+      '<td>'+maTxt+'</td><td>'+mdTxt+'</td><td>'+gapTxt+'</td><td>'+sigTxt+'</td><td>'+dispTxt+'</td>'+
+      '<td>'+(TEACHER.some(t=>t.c===r.c)?'':'<span class="x" data-del="'+r.c+'">✕</span>')+'</td></tr>';
+  }).join('');
+}
+
+document.getElementById('tbody').addEventListener('click', e=>{
+  const del=e.target.closest('[data-del]');
+  if(del){ e.stopPropagation();
+    saveExtra(getExtra().filter(x=>x.c!==del.dataset.del)); build(); return; }
+  const tr=e.target.closest('tr'); if(!tr||tr.dataset.i===undefined) return;
+  const nx=tr.nextElementSibling;
+  if(nx&&nx.classList.contains('detail')){ nx.remove(); return; }
+  document.querySelectorAll('tr.detail').forEach(x=>x.remove());
+  const r=ROWS[+tr.dataset.i]; if(!r) return;
+
+  let html='';
+  if(r.q) html+='<div class="sec"><div class="lbl">老師當初怎麼講的</div><div class="quote">'+r.q+'</div></div>';
+  if(!r.missing){
+    if(r.trip){
+      const t=r.trip;
+      html+='<div class="sec"><div class="lbl">缺口班車</div>'+
+        (t.dir>0?'多方':'空方')+'・形態 '+t.pat+'・進場 '+px(t.entry)+'・現價 '+px(r.close)+
+        '・'+(t.open?'停損 '+px(t.stop):'已出場')+'<br>'+
+        t.legs.map(L=>'　'+L.role+'：缺口 '+pct(L.size)+'（'+px(L.bot)+' → '+px(L.top)+'）').join('<br>')+
+        (t.exit?'<br>　⛔ '+t.exit.why+' @ '+px(t.exit.px):'')+'</div>';
+    }
+    if(r.todaySig.length) html+='<div class="sec"><div class="lbl">今天所有訊號</div>'+
+      r.todaySig.map(x=>'　<b>'+x[1]+'</b>（'+x[2]+'）'+(x[4]?'<br>　<span class="muted">'+x[4]+'</span>':'')).join('<br>')+'</div>';
+    if(r.disp.length) html+='<div class="sec"><div class="lbl">處置紀錄</div>'+
+      r.disp.map(d=>'　'+d.round+'：'+d.start+' ~ '+(d.adjEnd||d.end)+'（'+d.measure+
+        (d.precollect?'、'+d.precollect:'')+'）'+(d.outDay?'　出關日 '+d.outDay:'')+
+        (d.reason?'<br>　<span class="muted">原因：'+d.reason+'</span>':'')).join('<br>')+'</div>';
+  }
+  const el=document.createElement('tr');
+  el.className='detail';
+  el.innerHTML='<td colspan="9">'+(html||'<span class="muted">沒有更多資料</span>')+'</td>';
+  tr.after(el);
+});
+
+document.getElementById('tabs').addEventListener('click', e=>{
+  const t=e.target.closest('.tab'); if(!t) return;
+  FILTER=t.dataset.f; render();
+});
+document.getElementById('addBtn').addEventListener('click', ()=>{
+  const c=document.getElementById('addCode').value.trim();
+  const note=document.getElementById('addNote').value.trim();
+  if(!c) return;
+  const ex=getExtra();
+  if(!ex.some(x=>x.c===c) && !TEACHER.some(t=>t.c===c)) ex.push({c, note:note||'自己加的'});
+  saveExtra(ex);
+  document.getElementById('addCode').value=''; document.getElementById('addNote').value='';
+  build();
+});
+document.getElementById('addCode').addEventListener('keydown', e=>{ if(e.key==='Enter') document.getElementById('addBtn').click(); });
+document.getElementById('resetBtn').addEventListener('click', ()=>{ saveExtra([]); build(); });
+
+const REF=(function(){let b=null;for(const k in DB){const s=DB[k];
+  if(s&&s.d&&s.c&&s.d.length===s.c.length&&(!b||s.d.length>b.length))b=s.d;}return b;})();
+document.getElementById('hint').textContent =
+  '加進來的股票存在這台裝置的瀏覽器裡，不會上傳。老師點名的那 '+TEACHER.length+' 檔不能刪。';
+document.getElementById('footer').innerHTML =
+  '日線資料'+(REF?'到 '+String(REF[REF.length-1]).slice(0,2)+'/'+String(REF[REF.length-1]).slice(2):'')+
+  '，處置資料 '+((window.DISPOSITION_DATA&&window.DISPOSITION_DATA.generatedAt)||'—')+'。'+
+  '缺口班車用的是和 <code>gap.html</code> 同一套判定（含圓形底碗型驗證），只顯示最近一班。';
+if(!Object.keys(DB).length){
+  document.getElementById('tbody').innerHTML='<tr><td colspan="9" class="empty">讀不到 db.js</td></tr>';
+}else setTimeout(build,20);
+})();
+</script>
+</body>
+</html>

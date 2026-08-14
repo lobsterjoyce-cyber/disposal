@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>看盤工具</title>
+<style>
+:root{--bg:#0e0e10;--bg2:#18181b;--bg3:#222226;--border:#2e2e33;
+--text:#f0f0f2;--text2:#a0a0a8;--text3:#66666e;--gold:#d4af37;--blue:#5aa2f2;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft JhengHei',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+.page{max-width:760px;margin:0 auto;padding:2rem 1rem 4rem;}
+h1{font-size:22px;font-weight:600;letter-spacing:1px;margin-bottom:4px;}
+h1 span{color:var(--gold);}
+.sub{font-size:13px;color:var(--text2);margin-bottom:1.5rem;line-height:1.7;}
+h2{font-size:12px;color:var(--text3);font-weight:500;letter-spacing:1px;margin:22px 0 8px;}
+a.item{display:block;background:var(--bg2);border:1px solid var(--border);border-radius:10px;
+  padding:13px 15px;margin-bottom:8px;text-decoration:none;color:var(--text);}
+a.item:hover{background:var(--bg3);border-color:var(--blue);}
+a.item .t{font-size:14px;font-weight:600;}
+a.item .t em{font-style:normal;color:var(--gold);margin-right:6px;}
+a.item .d{font-size:12px;color:var(--text2);margin-top:3px;line-height:1.6;}
+.foot{font-size:12px;color:var(--text3);margin-top:26px;line-height:1.8;}
+code{background:var(--bg3);padding:1px 5px;border-radius:4px;font-size:11px;}
+</style>
+</head>
+<body>
+<div class="page">
+<h1><span>◆</span> 看盤工具</h1>
+<p class="sub">把這頁加到手機主畫面或書籤就好，其他頁都從這裡進去。</p>
+
+<h2>課程訊號</h2>
+<a class="item" href="gap.html">
+  <div class="t"><em>◆</em>缺口戰法</div>
+  <div class="d">12/26 缺口課。突破缺口上車 → 中繼缺口加碼 → 竭盡缺口下車，跳空過 7+1 形態自動比對。</div>
+</a>
+<a class="item" href="kline.html">
+  <div class="t"><em>◆</em>K 線型態戰法</div>
+  <div class="d">12/12 K 線課。陽吞噬、母子線、內困三日、烏鴉、三兵、戰車、三法，附量能二選一、停損位置與型態實證勝率。</div>
+</a>
+<a class="item" href="magic.html">
+  <div class="t"><em>◆</em>神奇指標</div>
+  <div class="d">第 5 堂。葛蘭碧月線八大法則 ＋ MACD 零軸交叉次數，含 BNF／CIS 風控與 10% 鐵律倉位。</div>
+</a>
+<a class="item" href="pair.html">
+  <div class="t"><em>◆</em>雙刀戰法</div>
+  <div class="d">同族群偏差率配對。口訣「買綠空紅」，含打架偵測與主體：避險 2:1 配置。</div>
+</a>
+
+<h2>處置股</h2>
+<a class="item" href="./">
+  <div class="t"><em>◆</em>處置股監測</div>
+  <div class="d">上市櫃處置股與注意股清單，每分鐘自動更新。</div>
+</a>
+<a class="item" href="stage.html">
+  <div class="t"><em>◆</em>處置階段機率</div>
+  <div class="d">處前到出關各階段的紅K率與平均漲跌，初犯／累犯分開統計。</div>
+</a>
+
+<h2>其他</h2>
+<a class="item" href="signals.html">
+  <div class="t"><em>📈</em>台股 K 線訊號</div>
+  <div class="d">全市場 K 線與形態訊號總表。</div>
+</a>
+<a class="item" href="cb.html">
+  <div class="t"><em>◆</em>可轉債</div>
+  <div class="d">全市場可轉債轉換價、Parity 與溢價率，每日更新。</div>
+</a>
+<a class="item" href="margin.html">
+  <div class="t"><em>◆</em>融資維持率</div>
+  <div class="d">多檔整戶維持率試算，含追繳價與補繳金額。</div>
+</a>
+
+<p class="foot">
+提醒：<code>index.html</code>、<code>stage.html</code>、<code>pair.html</code>、<code>magic.html</code>、<code>margin.html</code>
+這幾頁每次 pipeline 跑完都會被你電腦上的本機檔蓋過去，所以加在那些頁面上的導覽連結會消失。
+這頁不會，因為你電腦上沒有這個檔。
+</p>
+</div>
+</body>
+</html>
