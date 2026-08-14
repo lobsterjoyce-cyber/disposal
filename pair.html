@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>雙刀戰法</title>
+<style>
+:root{
+  --bg:#0e0e10;--bg2:#18181b;--bg3:#222226;--border:#2e2e33;
+  --text:#f0f0f2;--text2:#a0a0a8;--text3:#66666e;
+  --gold:#d4af37;--red:#f2555a;--green:#3ddc84;--blue:#5aa2f2;--orange:#f2a044;--purple:#a78bfa;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft JhengHei',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+.page{max-width:1040px;margin:0 auto;padding:1.5rem 1rem 4rem;}
+header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:4px;}
+h1{font-size:22px;font-weight:600;letter-spacing:1px;}
+h1 span{color:var(--gold);}
+.nav{font-size:13px;color:var(--blue);text-decoration:none;border:1px solid var(--border);border-radius:99px;padding:3px 12px;white-space:nowrap;}
+.subtitle{font-size:13px;color:var(--text2);margin-bottom:1.1rem;line-height:1.7;}
+.subtitle b{color:var(--gold);}
+
+.panel{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:14px;}
+.panel h3{font-size:13px;color:var(--text2);font-weight:500;margin-bottom:9px;}
+.ctrls{display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--text2);}
+.ctrls label{display:flex;align-items:center;gap:6px;white-space:nowrap;}
+.ctrls input{width:92px;padding:5px 8px;border:1px solid var(--border);border-radius:6px;background:var(--bg3);color:var(--text);font-size:13px;text-align:right;}
+.ctrls input.sm{width:58px;}
+.hint{font-size:12px;color:var(--text3);line-height:1.8;margin-top:9px;}
+.hint b{color:var(--text2);}
+
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+.tab{padding:7px 14px;border-radius:99px;border:1px solid var(--border);background:var(--bg2);color:var(--text2);font-size:13px;cursor:pointer;}
+.tab.on{background:var(--blue);border-color:var(--blue);color:#06121f;font-weight:600;}
+.tab .n{opacity:.75;margin-left:4px;font-size:11px;}
+
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;margin-bottom:10px;overflow:hidden;}
+.card.long{border-left:3px solid var(--red);}
+.card.short{border-left:3px solid var(--green);}
+.chead{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;flex-wrap:wrap;}
+.chead:hover{background:var(--bg3);}
+.cname{min-width:132px;}
+.cname .nm{font-size:15px;font-weight:600;}
+.cname .cd{font-size:12px;color:var(--text2);}
+.dir{font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;white-space:nowrap;}
+.dir.long{background:rgba(242,85,90,.16);color:var(--red);}
+.dir.short{background:rgba(61,220,132,.16);color:var(--green);}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;white-space:nowrap;}
+.b-first{background:rgba(90,162,242,.16);color:var(--blue);}
+.b-rep{background:rgba(167,139,250,.18);color:var(--purple);}
+.stage{display:inline-block;padding:2px 9px;border-radius:6px;font-size:12px;font-weight:600;background:var(--bg3);color:var(--text2);}
+.stage.tail{background:rgba(212,175,55,.2);color:var(--gold);}
+.stage.out{background:rgba(61,220,132,.14);color:var(--green);}
+.devbig{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;}
+.devbig.g{color:var(--green);} .devbig.r{color:var(--red);}
+.meta{font-size:12px;color:var(--text3);margin-left:auto;text-align:right;line-height:1.6;}
+
+.cbody{display:none;border-top:1px solid var(--border);background:#141416;padding:12px 14px;}
+.cbody.open{display:block;}
+table{border-collapse:collapse;width:100%;font-size:13px;}
+th,td{padding:7px 9px;border-bottom:1px solid var(--bg3);text-align:left;white-space:nowrap;}
+th{color:var(--text2);font-weight:500;font-size:12px;}
+td.num{text-align:right;font-variant-numeric:tabular-nums;}
+tbody tr:last-child td{border-bottom:none;}
+tr.weak{opacity:.42;}
+.act{font-weight:600;}
+.act.buy{color:var(--red);} .act.sell{color:var(--green);}
+.pos{margin-top:11px;padding:10px 12px;border-radius:8px;background:var(--bg3);font-size:12px;color:var(--text2);line-height:1.9;}
+.pos b{color:var(--text);}
+.empty{text-align:center;padding:2.5rem 1rem;color:var(--text3);font-size:14px;}
+.foot{margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--border);font-size:12px;color:var(--text3);line-height:1.9;}
+.foot b{color:var(--text2);}
+@media(max-width:640px){ .meta{width:100%;text-align:left;margin-left:0;} .cbody{overflow-x:auto;} table{min-width:430px;} }
+</style>
+<meta name="theme-color" content="#0e0e10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="雙刀">
+<meta name="robots" content="noindex">
+</head>
+<body>
+<div class="page">
+
+<header>
+  <h1><span>◆</span> 雙刀戰法</h1>
+  <a class="nav" href="./">◆ 處置股監測</a>
+  <a class="nav" href="stage.html">◆ 處置階段</a>
+  <a class="nav" href="magic.html">◆ 神奇指標</a>
+  <a class="nav" href="signals.html">📈 K 線訊號</a>
+  <a class="nav" href="cb.html">◆ 可轉債</a>
+  <a class="nav" href="margin.html">◆ 融資維持率</a>
+</header>
+<p class="subtitle">
+  口訣 <b>買綠空紅</b>：偏差率是綠的（負）代表這檔相對同族群位階低 → 做多它、空配對股；
+  紅的（正）代表它相對偏貴 → 空它、買配對股。資料取自本站 <code>pairs.js</code>。
+</p>
+
+<div class="panel">
+  <h3>設定（存在這台裝置，不會上傳）</h3>
+  <div class="ctrls">
+    <label>相似度門檻 <input class="sm" type="number" id="pCorr" value="90" min="50" max="99" step="1"></label>
+    <label>主體：避險 <input class="sm" type="number" id="pRatio" value="2" min="1" max="10" step="0.5"> : 1</label>
+    <label>總資金 <input type="number" id="pCap" value="" placeholder="例 1000000" min="0" step="100000"> 元</label>
+    <label>單筆上限 <input class="sm" type="number" id="pMax" value="10" min="1" max="100" step="1"> %</label>
+  </div>
+  <div class="hint" id="hint"></div>
+</div>
+
+<div class="tabs" id="tabs"></div>
+<div id="list"><div class="empty">載入中…</div></div>
+
+<div class="foot">
+  <b>方向怎麼判</b>　把一檔對所有配對股的偏差率平均起來：平均是負的（綠）＝它相對同族群便宜 → 做多；
+  正的（紅）＝相對貴 → 放空。單一配對的偏差率只是其中一個參考。<br><br>
+
+  <b>相似度門檻在擋什麼</b>　相關係數低的配對常常是巧合而不是同族群——例如普鴻（資訊軟體）跟大國鋼（鋼鐵）
+  30 天相關 87，那不是真的連動。門檻預設 90，低於門檻的配對會淡化顯示。<br>
+  <b style="color:var(--orange)">但相似度高不等於同族群</b>，還是要自己看一眼那一檔到底是不是同產業，程式判斷不了這個。<br><br>
+
+  <b>部位配置</b>　主體那邊大、避險那邊小，預設 2:1。老師的講法是「買台燿 200 萬、空金居 100 萬或 50 萬」，
+  因為主體還是希望主體那邊走對方向，配對只是避險。<br>
+  單筆上限預設 <b>總資金 10%</b>——跌停也只傷總部位 1%。<br><br>
+
+  <b>先模擬再下單</b>　老師在課堂特別交代：把兩檔當下的價格寫下來，五天後回頭看結果，
+  滿意再照這個方法做。這頁只算機率與配置，不是投資建議。
+</div>
+
+</div>
+
+<script src="pairs.js"></script>
+<script src="data.js"></script>
+<script>
+(function(){
+"use strict";
+
+const P = window.PAIRS_DATA || null;
+const T = (P && P.targets) || {};
+const DISP = (window.DISPOSITION_DATA && window.DISPOSITION_DATA.dispositions) || [];
+
+// ── 交易日 / 處置階段（與 stage.html 同一套，只扣週末）──
+const DAY=86400000;
+const iso=d=>d.toISOString().slice(0,10);
+const parse=s=>{const[y,m,dd]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,dd));};
+const wd=d=>{const w=d.getUTCDay();return w>=1&&w<=5;};
+function tdays(a,b){const o=[];let d=parse(a),e=parse(b);while(d<=e){if(wd(d))o.push(iso(d));d=new Date(d.getTime()+DAY);}return o;}
+function fwd(f,n){let d=parse(f),c=0;while(c<n){d=new Date(d.getTime()+DAY);if(wd(d))c++;}return iso(d);}
+
+function dispOf(code){
+  // 同一檔可能有多筆（前後兩次處置），取期間最晚的那一筆
+  const all=DISP.filter(d=>d.code===code);
+  if(!all.length) return null;
+  return all.sort((a,b)=>(a.end||'').localeCompare(b.end||''))[all.length-1];
+}
+function stageOf(d,today){
+  if(!d||!d.start||!d.end) return null;
+  const days=tdays(d.start,d.end), i=days.indexOf(today);
+  if(i>=0){
+    const fe=days.length-i;
+    if(fe<=5) return {label:`出前${fe}`,kind:fe<=2?'tail':'in'};
+    return {label:`處置${i+1}`,kind:'in'};
+  }
+  for(const n of [1,2]) if(fwd(d.end,n)===today) return {label:`出關${n}`,kind:'out'};
+  return null;
+}
+
+// ── 參數 ─────────────────────────────────────────────
+const IN=['pCorr','pRatio','pCap','pMax'];
+const LS='pair_params_v1';
+function save(){try{const o={};IN.forEach(i=>o[i]=document.getElementById(i).value);localStorage.setItem(LS,JSON.stringify(o));}catch(e){}}
+function load(){try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o)IN.forEach(i=>{if(o[i]!=null&&o[i]!=='')document.getElementById(i).value=o[i];});}catch(e){}}
+const g=id=>parseFloat(document.getElementById(id).value);
+const params=()=>({corr:g('pCorr')||90, ratio:g('pRatio')||2, cap:g('pCap')||0, max:(g('pMax')||10)/100});
+
+const fmt=n=>Math.round(n).toLocaleString('zh-TW');
+
+// ── 組資料 ───────────────────────────────────────────
+let FILTER='all', ROWS=[];
+function build(){
+  const now=new Date();
+  const today=iso(new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())));
+  ROWS = Object.entries(T).map(([code,t])=>{
+    const n=t.close.length, close=t.close[n-1];
+    const mean=t.p.reduce((s,p)=>s+p.dev,0)/t.p.length;
+    const d=dispOf(code);
+    return {
+      code, name:t.n, close, mean,
+      dir: mean<0 ? 'long' : 'short',
+      pairs: t.p.slice(),
+      disp:d, stage: stageOf(d,today),
+      rep: d ? !/第一次/.test(d.round||'') : null,
+    };
+  }).sort((a,b)=>Math.abs(b.mean)-Math.abs(a.mean));
+  render();
+}
+
+function render(){
+  const Q=params();
+  const longs=ROWS.filter(r=>r.dir==='long'), shorts=ROWS.filter(r=>r.dir==='short');
+  const tabs=[['all','全部',ROWS.length],['long','做多（綠）',longs.length],['short','放空（紅）',shorts.length]];
+  document.getElementById('tabs').innerHTML=tabs.map(([k,t,n])=>
+    `<div class="tab ${FILTER===k?'on':''}" data-f="${k}">${t}<span class="n">${n}</span></div>`).join('');
+
+  document.getElementById('hint').innerHTML = Q.cap
+    ? `單筆上限 <b>${fmt(Q.cap*Q.max)}</b> 元（總資金的 ${(Q.max*100).toFixed(0)}%）。`
+      + `主體與避險按 ${Q.ratio}:1 拆成 <b>${fmt(Q.cap*Q.max*Q.ratio/(Q.ratio+1))}</b> 與 `
+      + `<b>${fmt(Q.cap*Q.max/(Q.ratio+1))}</b> 元。`
+    : '填入總資金，下面每一組會算出主體與避險各該放多少錢。';
+
+  const list = FILTER==='long'?longs : FILTER==='short'?shorts : ROWS;
+  const el=document.getElementById('list');
+  if(!list.length){ el.innerHTML='<div class="empty">沒有資料</div>'; return; }
+
+  el.innerHTML = list.map(r=>{
+    const isLong = r.dir==='long';
+    const sorted = r.pairs.slice().sort((a,b)=> isLong ? a.dev-b.dev : b.dev-a.dev);
+    const good = sorted.filter(p=>p.corr>=Q.corr);
+    // 沒有任何配對達到門檻時就不給建議，不要拿不合格的頂上
+    const best = good[0] || null;
+    // 配對腿的動作與「配對股自己那一列的建議」相反 → 打架
+    //   本檔做多 → 配對腿是空它；若它自己也被建議做多，就矛盾
+    //   本檔放空 → 配對腿是買它；若它自己也被建議放空，就矛盾
+    // 兩種情況都是「方向相同」時才會衝突
+    const conflict = best ? ROWS.find(x=>x.code===best.c && x.dir===r.dir) : null;
+
+    const rows = sorted.map(p=>{
+      const weak = p.corr < Q.corr;
+      const act = isLong ? '空' : '買';
+      return `<tr class="${weak?'weak':''}">
+        <td><b>${p.c}</b> ${p.n}</td>
+        <td class="num">${p.corr}</td>
+        <td class="num" style="color:${p.dev<0?'var(--green)':'var(--red)'}">${p.dev>0?'+':''}${p.dev.toFixed(1)}</td>
+        <td class="num">${p.z}</td>
+        <td class="act ${isLong?'sell':'buy'}">${act}</td>
+        <td style="color:var(--text3);font-size:11px">${weak?'相似度不足':''}</td>
+      </tr>`;
+    }).join('');
+
+    let posHtml='';
+    if(!best){
+      posHtml=`<div class="pos" style="border:1px solid var(--orange)">
+        <b style="color:var(--orange)">沒有配對達到相似度 ${Q.corr}</b>　這 ${sorted.length} 檔的相關係數最高只有
+        ${Math.max(...sorted.map(p=>p.corr))}，很可能不是真的同族群。<br>
+        <span style="color:var(--text3)">這組先不要做，或是把門檻調低後自己確認那一檔到底是不是同產業。</span>
+      </div>`;
+    }else{
+      const qty=(amt,px)=>{
+        const lots=amt/(px*1000);
+        return lots>=1 ? lots.toFixed(1)+' 張' : Math.floor(amt/px).toLocaleString('zh-TW')+' 股';
+      };
+      const bpx = best.close ? best.close[best.close.length-1] : null;
+      if(conflict){
+        posHtml+=`<div class="pos" style="border:1px solid var(--orange);margin-bottom:8px">
+          <b style="color:var(--orange)">這組會打架</b>　這裡要你「${isLong?'空':'買'} ${best.c} ${best.n}」，
+          但 ${best.n} 自己那一列的建議是「${conflict.dir==='long'?'做多':'放空'}」
+          （平均偏差率 ${conflict.mean>0?'+':''}${conflict.mean.toFixed(1)}%）——剛好相反。<br>
+          <span style="color:var(--text3)">同一檔不能一邊建議買、一邊建議空。換下一個配對，或是這組跳過。</span>
+        </div>`;
+      }
+      if(Q.cap){
+        const total=Q.cap*Q.max;
+        const mainAmt=total*Q.ratio/(Q.ratio+1), hedgeAmt=total/(Q.ratio+1);
+        posHtml+=`<div class="pos">
+          <b>${isLong?'買':'空'} ${r.code} ${r.name}</b>　${fmt(mainAmt)} 元 ≈ ${qty(mainAmt,r.close)}（現價 ${r.close}）<br>
+          <b>${isLong?'空':'買'} ${best.c} ${best.n}</b>　${fmt(hedgeAmt)} 元
+          ≈ ${bpx?qty(hedgeAmt,bpx):'—'}（現價 ${bpx??'—'}）<br>
+          <span style="color:var(--text3)">配對取相似度 ≥ ${Q.corr} 之中偏差率最極端的那檔。先寫下來做模擬，五天後再看結果。</span>
+        </div>`;
+      }
+    }
+
+    const stageHtml = r.stage
+      ? `<span class="stage ${r.stage.kind}">${r.stage.label}</span>` : '';
+    const repHtml = r.rep===null ? ''
+      : `<span class="badge ${r.rep?'b-rep':'b-first'}">${r.rep?'累犯':'初犯'}</span>`;
+
+    return `<div class="card ${r.dir}" data-code="${r.code}">
+      <div class="chead">
+        <div class="cname"><div class="nm">${r.name}</div><div class="cd">${r.code}　${r.close}</div></div>
+        <span class="dir ${r.dir}">${isLong?'做多（綠）':'放空（紅）'}</span>
+        ${repHtml}${stageHtml}
+        <span class="devbig ${isLong?'g':'r'}">${r.mean>0?'+':''}${r.mean.toFixed(1)}%</span>
+        <span style="font-size:11px;color:var(--text3)">平均偏差率</span>
+        <div class="meta">合格配對 ${good.length}/${sorted.length}<br>${
+          best ? (conflict?'<span style="color:var(--orange)">打架：'+best.n+'</span>':'最佳 '+best.n)
+               : '<span style="color:var(--orange)">無合格配對</span>'}</div>
+      </div>
+      <div class="cbody">
+        <table>
+          <thead><tr><th>配對股</th><th class="num">相似度</th><th class="num">偏差率%</th><th class="num">z</th><th>動作</th><th></th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+        ${posHtml}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+document.getElementById('list').addEventListener('click',e=>{
+  const h=e.target.closest('.chead'); if(!h) return;
+  h.parentElement.querySelector('.cbody').classList.toggle('open');
+});
+document.getElementById('tabs').addEventListener('click',e=>{
+  const t=e.target.closest('.tab'); if(!t) return;
+  FILTER=t.dataset.f; render();
+});
+IN.forEach(i=>document.getElementById(i).addEventListener('input',()=>{save();render();}));
+
+if(!P || !Object.keys(T).length){
+  document.getElementById('list').innerHTML='<div class="empty">讀不到 pairs.js 的配對資料</div>';
+}else{
+  load(); build();
+}
+})();
+</script>
+</body>
+</html>

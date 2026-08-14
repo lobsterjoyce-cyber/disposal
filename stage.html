@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>處置階段機率</title>
+<style>
+:root{
+  --bg:#0e0e10;--bg2:#18181b;--bg3:#222226;--border:#2e2e33;
+  --text:#f0f0f2;--text2:#a0a0a8;--text3:#66666e;
+  --gold:#d4af37;--red:#f2555a;--green:#3ddc84;--blue:#5aa2f2;--orange:#f2a044;--purple:#a78bfa;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft JhengHei',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+.page{max-width:1040px;margin:0 auto;padding:1.5rem 1rem 4rem;}
+header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:4px;}
+h1{font-size:22px;font-weight:600;letter-spacing:1px;}
+h1 span{color:var(--gold);}
+.nav{font-size:13px;color:var(--blue);text-decoration:none;border:1px solid var(--border);border-radius:99px;padding:3px 12px;white-space:nowrap;}
+.subtitle{font-size:13px;color:var(--text2);margin-bottom:1.1rem;line-height:1.7;}
+
+.panel{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:14px;}
+.panel h3{font-size:13px;color:var(--text2);font-weight:500;margin-bottom:8px;}
+.hint{font-size:12px;color:var(--text3);line-height:1.8;}
+.hint b{color:var(--text2);}
+
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+.tab{padding:7px 14px;border-radius:99px;border:1px solid var(--border);background:var(--bg2);color:var(--text2);font-size:13px;cursor:pointer;white-space:nowrap;}
+.tab.on{background:var(--blue);border-color:var(--blue);color:#06121f;font-weight:600;}
+.tab .n{opacity:.75;margin-left:4px;font-size:11px;}
+
+.tblwrap{border:1px solid var(--border);border-radius:10px;background:var(--bg2);overflow-x:auto;}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:720px;}
+th,td{padding:9px 10px;border-bottom:1px solid var(--bg3);text-align:left;white-space:nowrap;}
+th{color:var(--text2);font-weight:500;font-size:12px;background:var(--bg2);position:sticky;top:0;z-index:1;}
+td.num{text-align:right;font-variant-numeric:tabular-nums;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr.hot{background:rgba(212,175,55,.07);}
+
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;white-space:nowrap;}
+.b-first{background:rgba(90,162,242,.16);color:var(--blue);}
+.b-rep{background:rgba(167,139,250,.18);color:var(--purple);}
+.b-full{background:rgba(242,85,90,.16);color:var(--red);}
+.stage{display:inline-block;padding:2px 9px;border-radius:6px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--bg3);color:var(--text2);}
+.stage.pre{background:rgba(242,160,68,.16);color:var(--orange);}
+.stage.in{background:var(--bg3);color:var(--text2);}
+.stage.tail{background:rgba(212,175,55,.2);color:var(--gold);}
+.stage.out{background:rgba(61,220,132,.14);color:var(--green);}
+.p-up{color:var(--red);font-weight:600;}
+.p-dn{color:var(--green);font-weight:600;}
+.p-mid{color:var(--text2);}
+.empty{text-align:center;padding:2.5rem 1rem;color:var(--text3);font-size:14px;}
+
+.foot{margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--border);font-size:12px;color:var(--text3);line-height:1.9;}
+.foot b{color:var(--text2);}
+.ref{overflow-x:auto;margin:10px 0;}
+.ref table{min-width:560px;font-size:12px;}
+.ref td,.ref th{padding:5px 9px;}
+@media(max-width:640px){ th,td{padding:8px 6px;font-size:12px;} }
+</style>
+<meta name="theme-color" content="#0e0e10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="處置階段">
+<meta name="robots" content="noindex">
+</head>
+<body>
+<div class="page">
+
+<header>
+  <h1><span>◆</span> 處置階段機率</h1>
+  <a class="nav" href="./">◆ 處置股監測</a>
+  <a class="nav" href="signals.html">📈 K 線訊號</a>
+  <a class="nav" href="magic.html">◆ 神奇指標</a>
+  <a class="nav" href="cb.html">◆ 可轉債</a>
+  <a class="nav" href="margin.html">◆ 融資維持率</a>
+</header>
+<p class="subtitle">
+  每一檔處置股現在走到第幾階段，以及<b style="color:var(--gold)">初犯／累犯分開</b>的歷史機率。
+  同一個階段，初犯跟累犯差很多——混在一起看會做反。
+</p>
+
+<div class="panel">
+  <h3>為什麼要分開看</h3>
+  <div class="ref" id="refTable"></div>
+  <div class="hint">
+    <b>累犯</b>：處置第一天最弱（−2.30%），出前2、出前1 衝到 66%，<b>出關第一天還有 58% / +1.83%</b><br>
+    <b>初犯</b>：出前1 只剩 50.8%，<b>出關第一天崩到 38.5% / −0.84%</b><br>
+    統計樣本 <span id="sampleN"></span>，來自本站 stats.js。
+  </div>
+</div>
+
+<div class="tabs" id="tabs"></div>
+<div class="tblwrap"><table>
+  <thead><tr>
+    <th>代號</th><th>名稱</th><th>類別</th><th>階段</th>
+    <th class="num">歷史紅K%</th><th class="num">歷史平均%</th>
+    <th>處置期間</th><th>原因</th>
+  </tr></thead>
+  <tbody id="tbody"><tr><td colspan="8" class="empty">載入中…</td></tr></tbody>
+</table></div>
+
+<div class="foot">
+  <b>階段怎麼算</b>　處置期間內的交易日由後往前數：最後一天＝出前1、倒數第二天＝出前2，依此類推；
+  由前往後數＝處置1、處置2…。處置結束後的第 1、2 個交易日＝出關1、出關2；開始前兩個交易日＝處前2、處前1。<br>
+  <b style="color:var(--orange)">只扣掉週末，沒有扣國定假日</b>——遇到連假階段會算錯一兩天，對照一下日期再用。<br><br>
+
+  <b>初犯／累犯怎麼分</b>　依 data.js 的「處置次數」欄位：第一次處置＝初犯，其餘＝累犯。
+  歷史機率取自 stats.js 的 m5（5分盤，對應初犯）與 m20（20分盤，對應累犯）。<br>
+  <b style="color:var(--orange)">注意</b>：統計是舊制 5分盤／20分盤時代算的，現在全部改成 2分盤了。
+  初犯累犯的差異應該還在，但實際數字值得用新制資料重跑一次。<br><br>
+
+  <b>課堂規則對照</b><br>
+  · 做多：在處置中找，「大家在漲他沒漲、大家在跌他超跌」<br>
+  · 做空：在處置前找，<b>最好的時點是累犯前一天</b>；只空漲太多被關的，不空跌太多的<br>
+  · 出場：出關第一天賣。但累犯出關1 統計上還有 +1.83%，這條值得再確認<br>
+  · 單筆部位不超過<b>總資金 10%</b><br><br>
+
+  訊號是程式依課堂規則與歷史統計機械式判讀，不是投資建議。歷史機率是基準率，不是對個股的預測。
+</div>
+
+</div>
+
+<script src="data.js"></script>
+<script src="stats.js"></script>
+<script>
+(function(){
+"use strict";
+
+const D = (window.DISPOSITION_DATA && window.DISPOSITION_DATA.dispositions) || [];
+const S = window.DISPOSITION_STATS || null;
+
+// ── 交易日工具（只扣週末，沒有國定假日表）────────────
+const DAY = 86400000;
+const iso = d => d.toISOString().slice(0,10);
+const parse = s => { const [y,m,dd]=s.split('-').map(Number); return new Date(Date.UTC(y,m-1,dd)); };
+const isWeekday = d => { const w=d.getUTCDay(); return w>=1 && w<=5; };
+
+function tradingDaysBetween(a,b){           // 含頭含尾
+  const out=[]; let d=parse(a), end=parse(b);
+  while(d<=end){ if(isWeekday(d)) out.push(iso(d)); d=new Date(d.getTime()+DAY); }
+  return out;
+}
+function shiftTradingDays(from,n){          // 往後數 n 個交易日（n>=1）
+  let d=parse(from), c=0;
+  while(c<n){ d=new Date(d.getTime()+DAY); if(isWeekday(d)) c++; }
+  return iso(d);
+}
+function backTradingDays(from,n){
+  let d=parse(from), c=0;
+  while(c<n){ d=new Date(d.getTime()-DAY); if(isWeekday(d)) c++; }
+  return iso(d);
+}
+
+// ── 判定今天是哪一個階段 ─────────────────────────────
+function stageOf(d, today){
+  if(!d.start || !d.end) return null;
+  const days = tradingDaysBetween(d.start, d.end);
+  const i = days.indexOf(today);
+
+  if(i >= 0){
+    const fromEnd = days.length - i;         // 1 = 最後一天
+    const fromStart = i + 1;
+    // 尾段優先用「出前N」，前段用「處置N」
+    if(fromEnd <= 5) return { label:`出前${fromEnd}`, kind: fromEnd<=2 ? 'tail' : 'in',
+                              alt: fromStart<=5 ? `處置${fromStart}` : null };
+    if(fromStart <= 5) return { label:`處置${fromStart}`, kind:'in', alt:null };
+    return { label:`處置中 第${fromStart}/${days.length}天`, kind:'in', alt:null };
+  }
+
+  // 處置前
+  for(const n of [1,2]){
+    if(backTradingDays(d.start, n) === today) return { label:`處前${n}`, kind:'pre', alt:null };
+  }
+  // 出關後
+  for(const n of [1,2]){
+    if(shiftTradingDays(d.end, n) === today) return { label:`出關${n}`, kind:'out', alt:null };
+  }
+  return null;
+}
+
+// ── 歷史機率查表 ─────────────────────────────────────
+const isRepeat = d => !/第一次/.test(d.round || '');
+function statFor(label, repeat){
+  if(!S) return null;
+  const rows = S.prob[repeat ? 'm20' : 'm5'] || S.prob.all || [];
+  return rows.find(r => r.label === label) || null;
+}
+
+// ── 參考表 ───────────────────────────────────────────
+function renderRef(){
+  if(!S){ document.getElementById('refTable').textContent='讀不到 stats.js'; return; }
+  const show=['處置1','出前3','出前2','出前1','出關1','出關2'];
+  let h='<table><tr><th>階段</th><th class="num">初犯 紅K%</th><th class="num">初犯 平均%</th>'
+       +'<th class="num">累犯 紅K%</th><th class="num">累犯 平均%</th></tr>';
+  for(const L of show){
+    const a=statFor(L,false), b=statFor(L,true);
+    const f=(r,k)=>r? (k==='red'? r.red.toFixed(1) : (r.avg>0?'+':'')+r.avg.toFixed(2)) : '—';
+    const cls=r=>!r?'p-mid':(r.avg>0?'p-up':r.avg<0?'p-dn':'p-mid');
+    h+=`<tr><td><b>${L}</b></td>`
+      +`<td class="num">${f(a,'red')}</td><td class="num ${cls(a)}">${f(a)}</td>`
+      +`<td class="num">${f(b,'red')}</td><td class="num ${cls(b)}">${f(b)}</td></tr>`;
+  }
+  document.getElementById('refTable').innerHTML=h+'</table>';
+  document.getElementById('sampleN').textContent =
+    `初犯 ${(S.prob.m5||[])[0]?.n ?? '?'} 檔、累犯 ${(S.prob.m20||[])[0]?.n ?? '?'} 檔`;
+}
+
+// ── 主表 ─────────────────────────────────────────────
+let FILTER='all', ROWS=[];
+
+function build(){
+  const now=new Date();
+  const today = iso(new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())));
+  ROWS = D.map(d=>{
+    const st = stageOf(d, today);
+    const rep = isRepeat(d);
+    const stat = st ? statFor(st.label, rep) : null;
+    return { d, st, rep, stat, full: /全額/.test(d.precollect||'') };
+  });
+  render(today);
+}
+
+function render(today){
+  const has = ROWS.filter(r=>r.st);
+  const tail = has.filter(r=>r.st.kind==='tail');
+  const pre  = has.filter(r=>r.st.kind==='pre');
+  const out  = has.filter(r=>r.st.kind==='out');
+  const sweet= tail.filter(r=>r.rep);          // 累犯 × 出前1/2 ＝ 統計最甜
+
+  const tabs=[['all','全部',ROWS.length],['has','今天有階段',has.length],
+              ['sweet','累犯尾段',sweet.length],['pre','處置前',pre.length],['out','剛出關',out.length]];
+  document.getElementById('tabs').innerHTML = tabs.map(([k,t,n])=>
+    `<div class="tab ${FILTER===k?'on':''}" data-f="${k}">${t}<span class="n">${n}</span></div>`).join('');
+
+  let list = FILTER==='has'?has : FILTER==='sweet'?sweet : FILTER==='pre'?pre
+           : FILTER==='out'?out : ROWS;
+
+  // 有階段的排前面，再按「出前N」由小到大
+  list = list.slice().sort((a,b)=>{
+    if(!!a.st !== !!b.st) return a.st ? -1 : 1;
+    const ord = s => s ? ({tail:0,pre:1,out:2,in:3})[s.kind] : 9;
+    if(ord(a.st)!==ord(b.st)) return ord(a.st)-ord(b.st);
+    return a.d.code.localeCompare(b.d.code);
+  });
+
+  const tb=document.getElementById('tbody');
+  if(!list.length){ tb.innerHTML='<tr><td colspan="8" class="empty">沒有符合的資料</td></tr>'; return; }
+
+  tb.innerHTML = list.map(r=>{
+    const d=r.d;
+    const stageHtml = r.st
+      ? `<span class="stage ${r.st.kind}">${r.st.label}</span>`
+        + (r.st.alt?`<span style="color:var(--text3);font-size:11px"> ${r.st.alt}</span>`:'')
+      : '<span style="color:var(--text3)">—</span>';
+    const red = r.stat ? r.stat.red.toFixed(1) : '—';
+    const avg = r.stat ? (r.stat.avg>0?'+':'')+r.stat.avg.toFixed(2) : '—';
+    const avgCls = !r.stat ? 'p-mid' : r.stat.avg>0?'p-up':r.stat.avg<0?'p-dn':'p-mid';
+    return `<tr class="${r.st&&r.st.kind==='tail'&&r.rep?'hot':''}">
+      <td><b>${d.code}</b></td>
+      <td>${d.name}</td>
+      <td><span class="badge ${r.rep?'b-rep':'b-first'}">${r.rep?'累犯':'初犯'}</span>${
+        r.full?' <span class="badge b-full">全額預收</span>':''}</td>
+      <td>${stageHtml}</td>
+      <td class="num">${red}</td>
+      <td class="num ${avgCls}">${avg}</td>
+      <td style="color:var(--text2);font-size:12px">${d.start} ~ ${d.end}</td>
+      <td style="color:var(--text3);font-size:11px">${(d.round||'')}</td>
+    </tr>`;
+  }).join('');
+}
+
+document.getElementById('tabs').addEventListener('click', e=>{
+  const t=e.target.closest('.tab'); if(!t) return;
+  FILTER=t.dataset.f;
+  const now=new Date();
+  render(iso(new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()))));
+});
+
+if(!D.length){
+  document.getElementById('tbody').innerHTML='<tr><td colspan="8" class="empty">讀不到 data.js</td></tr>';
+}else{
+  renderRef();
+  build();
+}
+})();
+</script>
+</body>
+</html>
